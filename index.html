@@ -26,11 +26,16 @@
   #help{top:46px;left:10px;font-size:12px;line-height:1.7}
   #msg{position:fixed;top:24%;left:50%;transform:translateX(-50%);font-size:22px;font-weight:bold;display:none;white-space:nowrap}
   #touch{display:none}
-  #touch button{position:fixed;width:58px;height:58px;font-size:20px;z-index:6;opacity:.75;border-radius:50%;touch-action:none}
-  #error{display:none;position:fixed;inset:0;background:#2b1d0e;z-index:20;align-items:center;justify-content:center;text-align:center;padding:30px;line-height:2}
+  #touch button{position:fixed;width:64px;height:64px;font-size:21px;z-index:6;opacity:.82;border-radius:50%;touch-action:none;-webkit-tap-highlight-color:transparent;display:flex;align-items:center;justify-content:center;transition:transform .08s,opacity .08s,background .08s}
+  #touch button.active{opacity:1;transform:scale(.93);background:rgba(200,155,98,.55)}
   body.touch #touch{display:block}
   body.touch #help{display:none}
-  body.touch #speed{bottom:auto;top:46px}
+  body.touch #speed{bottom:auto;top:54px;left:10px;min-width:86px;padding:6px 8px}
+  body.touch #speedVal{font-size:28px}
+  body.touch #title{font-size:14px;max-width:52vw;overflow:hidden;text-overflow:ellipsis}
+  @media (max-height:500px) and (pointer:coarse){
+    #touch button{width:56px;height:56px;font-size:18px}
+  }
 </style>
 </head>
 <body>
@@ -1079,13 +1084,54 @@ settingsEl.addEventListener('click', function (e) { if (e.target === settingsEl)
 settingsEl.querySelectorAll('button[data-act]').forEach(function (b) {
   b.addEventListener('click', function () { ACTIONS[b.dataset.act](); b.blur(); });
 });
-if ('ontouchstart' in window) document.body.classList.add('touch');
+function isPhoneDevice() {
+  var coarse = window.matchMedia && window.matchMedia('(pointer: coarse)').matches;
+  var small = Math.min(window.innerWidth, window.innerHeight) <= 900;
+  var uaMobile = /Android|iPhone|iPod|Mobile|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent || '');
+  var touchCapable = ('ontouchstart' in window) || (navigator.maxTouchPoints > 0);
+  return (touchCapable && (coarse || small || uaMobile)) || (uaMobile && small);
+}
+function syncTouchControls() {
+  document.body.classList.toggle('touch', isPhoneDevice());
+}
+syncTouchControls();
+window.addEventListener('resize', syncTouchControls);
+window.addEventListener('orientationchange', function () { setTimeout(syncTouchControls, 120); });
+var activePointers = new Map();
+function refreshTouchKeys() {
+  var next = { up: false, down: false, left: false, right: false, brake: false };
+  activePointers.forEach(function (k) { next[k] = true; });
+  keys.up = next.up;
+  keys.down = next.down;
+  keys.left = next.left;
+  keys.right = next.right;
+  keys.brake = next.brake;
+  document.querySelectorAll('#touch button').forEach(function (btn) {
+    btn.classList.toggle('active', !!next[btn.dataset.key]);
+  });
+}
 document.querySelectorAll('#touch button').forEach(function (b) {
-  function set(v) { return function (e) { e.preventDefault(); keys[b.dataset.key] = v; }; }
-  b.addEventListener('pointerdown', set(true));
-  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { b.addEventListener(n, set(false)); });
+  var k = b.dataset.key;
+  b.addEventListener('pointerdown', function (e) {
+    e.preventDefault();
+    try { b.setPointerCapture(e.pointerId); } catch (_) {}
+    activePointers.set(e.pointerId, k);
+    refreshTouchKeys();
+  });
+  function release(e) {
+    e.preventDefault();
+    activePointers.delete(e.pointerId);
+    refreshTouchKeys();
+  }
+  b.addEventListener('pointerup', release);
+  b.addEventListener('pointercancel', release);
+  b.addEventListener('lostpointercapture', function (e) {
+    activePointers.delete(e.pointerId);
+    refreshTouchKeys();
+  });
   b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
 });
+window.addEventListener('blur', function () { activePointers.clear(); refreshTouchKeys(); });
 
 var msgEl = document.getElementById('msg'), msgTime = 0;
 function flash(t, s) { msgEl.textContent = t; msgEl.style.display = 'block'; msgTime = s; }

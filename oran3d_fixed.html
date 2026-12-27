@@ -1,0 +1,1294 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>وهران 3D - قيادة BMW</title>
+<link rel="icon" href="data:,">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none}
+  html,body{width:100%;height:100%;overflow:hidden;background:#d9b98a;font-family:Tahoma,Arial,sans-serif;color:#fff}
+  canvas{display:block;touch-action:none}
+  .panel{position:fixed;background:rgba(20,14,8,.55);border-radius:10px;padding:8px 10px;z-index:5}
+  #title{top:8px;left:50%;transform:translateX(-50%);font-size:16px;font-weight:bold;white-space:nowrap}
+  #speed{bottom:10px;left:10px;text-align:center;min-width:105px}
+  #speedVal{font-size:36px;font-weight:bold;direction:ltr;color:#ffd166}
+  #place{font-size:12px;opacity:.9}
+  #tools{position:fixed;z-index:5;top:46px;right:10px;display:flex;flex-direction:column;gap:5px}
+  #settingsBtn{position:fixed;z-index:8;top:10px;right:10px;font-size:15px;padding:9px 12px}
+  #settings{display:none;position:fixed;z-index:9;inset:0;background:rgba(0,0,0,.62);align-items:center;justify-content:center;padding:18px}
+  #settings.open{display:flex}
+  #settingsCard{width:min(340px,100%);background:#24190f;border:1px solid #c89b62;border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 12px 45px #0009}
+  #settingsCard h2{font-size:19px;margin-bottom:4px}
+  #settingsCard button{font-size:14px;padding:10px}
+  #settingsCard .close{background:#69402a}
+  button{background:rgba(70,45,20,.85);color:#fff;border:1px solid #c89b62;border-radius:7px;padding:6px 9px;font:12px Tahoma,Arial,sans-serif;cursor:pointer}
+  #help{top:46px;left:10px;font-size:12px;line-height:1.7}
+  #msg{position:fixed;top:24%;left:50%;transform:translateX(-50%);font-size:22px;font-weight:bold;display:none;white-space:nowrap}
+  #touch{display:none}
+  #touch button{position:fixed;width:58px;height:58px;font-size:20px;z-index:6;opacity:.75;border-radius:50%;touch-action:none}
+  #error{display:none;position:fixed;inset:0;background:#2b1d0e;z-index:20;align-items:center;justify-content:center;text-align:center;padding:30px;line-height:2}
+  body.touch #touch{display:block}
+  body.touch #help{display:none}
+  body.touch #speed{bottom:auto;top:46px}
+</style>
+</head>
+<body>
+<div id="title" class="panel">وهران 3D - قيادة BMW</div>
+<div id="help" class="panel">W/↑ : تسارع<br>S/↓ : فرملة ورجوع<br>A D/← → : توجيه<br>Space : درفت<br>C : الكاميرا<br>N : عالم جديد<br>الإعدادات من زر ⚙</div>
+<button id="settingsBtn" aria-label="الإعدادات">⚙ الإعدادات</button>
+<div id="settings">
+  <div id="settingsCard">
+    <h2>إعدادات اللعبة</h2>
+    <button data-act="world">🌍 عالم جديد</button>
+    <button data-act="storm">🌪 عاصفة رملية</button>
+    <button data-act="camera">📷 تغيير الكاميرا</button>
+    <button data-act="quality" id="qBtn">الجودة: عادي</button>
+    <button data-act="reset">↩ الرجوع إلى الطريق</button>
+    <button data-act="sound" id="sBtn">🔊 الصوت: يعمل</button>
+    <button class="close" id="closeSettings">إغلاق</button>
+  </div>
+</div>
+<div id="speed" class="panel"><div id="speedVal">0</div><div>كم/س</div><div id="place"></div></div>
+<div id="msg" class="panel"></div>
+<div id="touch">
+  <button data-key="left" style="left:12px;bottom:18px">◀</button>
+  <button data-key="right" style="left:84px;bottom:18px">▶</button>
+  <button data-key="up" style="right:12px;bottom:86px">▲</button>
+  <button data-key="down" style="right:12px;bottom:18px">▼</button>
+  <button data-key="brake" style="right:84px;bottom:18px;font-size:13px">درفت</button>
+</div>
+<div id="error"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/0.149.0/three.min.js"></script>
+<script>
+(function () {
+'use strict';
+
+function showError(t) {
+  var e = document.getElementById('error');
+  e.textContent = t;
+  e.style.display = 'flex';
+}
+if (typeof THREE === 'undefined') { showError('تعذر تحميل Three.js. تأكد من الإنترنت ثم أعد التحميل.'); return; }
+THREE.ColorManagement.legacyMode = false;
+
+var renderer;
+try { renderer = new THREE.WebGLRenderer({ antialias: false, powerPreference: 'high-performance' }); }
+catch (e) { showError('المتصفح أو بطاقة الرسوميات لا تدعم WebGL.'); return; }
+if (!renderer.capabilities.isWebGL2) { showError('هذه النسخة تحتاج WebGL2. حدّث المتصفح أو جرّب جهازاً آخر.'); return; }
+document.body.appendChild(renderer.domElement);
+
+/* ===== الجودة ===== */
+var QUALITY = [
+  { name: 'عادي', scale: 0.65, res: 36, radius: 1, blur: 0, mirror: 0, shadows: false, sand: 900, far: 330 },
+  { name: 'متوسط', scale: 0.82, res: 50, radius: 1, blur: 4, mirror: 0.25, shadows: false, sand: 1800, far: 430 },
+  { name: 'جيد جداً', scale: 0.92, res: 60, radius: 2, blur: 6, mirror: 0.35, shadows: false, sand: 2600, far: 500 }
+];
+var quality = 0;
+
+var scene = new THREE.Scene();
+var camera = new THREE.PerspectiveCamera(65, 1, 0.3, 1500);
+var fogColor = new THREE.Color();
+scene.fog = new THREE.FogExp2(0xd9b98a, 0.004);
+
+/* ===== ضجيج وعشوائية ===== */
+var worldSeed = 1234;
+function hash(x, y) {
+  var h = Math.imul(x | 0, 374761393) ^ Math.imul(y | 0, 668265263) ^ Math.imul(worldSeed, 1442695041);
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+}
+function smooth(a, b, v) {
+  var t = Math.max(0, Math.min(1, (v - a) / (b - a)));
+  return t * t * (3 - 2 * t);
+}
+function lerp(a, b, t) { return a + (b - a) * t; }
+function noise(x, y) {
+  var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  fx = fx * fx * (3 - 2 * fx);
+  fy = fy * fy * (3 - 2 * fy);
+  return lerp(lerp(hash(ix, iy), hash(ix + 1, iy), fx), lerp(hash(ix, iy + 1), hash(ix + 1, iy + 1), fx), fy);
+}
+function fbm(x, y) {
+  return noise(x, y) * 0.55 + noise(x * 2.1, y * 2.1) * 0.28 + noise(x * 4.3, y * 4.3) * 0.17;
+}
+
+/* ===== شكل العالم: الطريق، البرك، الواحات، الارتفاع ===== */
+var phase = [0, 1, 2, 3];
+function roadX(z) { return 60 * Math.sin(z * 0.0023 + phase[0]) + 35 * Math.sin(z * 0.0061 + phase[1]); }
+function roadBase(z) { return 6 * Math.sin(z * 0.004 + phase[2]) + 2.5 * Math.sin(z * 0.011 + phase[3]); }
+
+var SEG = 230;
+function puddle(k) {
+  // أغلب المقاطع جافة؛ البرك تظهر أحياناً فقط.
+  if (hash(k, 10) > 0.28) return { x: 99999, z: -(k * SEG + 80), rx: 0, rz: 0, y: -999 };
+  var z = -(k * SEG + 55 + hash(k, 11) * 110);
+  return { x: roadX(z), z: z, rx: 9 + hash(k, 12) * 3, rz: 6 + hash(k, 13) * 6, y: roadBase(z) - 0.16 };
+}
+function lake(k) {
+  var z = -(k * SEG + 180 + hash(k, 21) * 40);
+  var side = hash(k, 22) < 0.5 ? -1 : 1;
+  var r = 16 + hash(k, 23) * 12;
+  return { x: roadX(z) + side * (r + 24 + hash(k, 24) * 30), z: z, r: r, y: roadBase(z) - 0.9 };
+}
+function segmentOf(z) { return Math.floor(-z / SEG); }
+
+function roadY(z) {
+  var y = roadBase(z);
+  var k = segmentOf(z);
+  for (var i = k - 1; i <= k + 1; i++) {
+    var p = puddle(i);
+    var d = Math.abs(z - p.z);
+    if (d < p.rz * 2.4) y = lerp(y, p.y + 0.16, smooth(p.rz * 2.4, p.rz * 1.1, d));
+  }
+  return y;
+}
+
+function height(x, z) {
+  var d = Math.abs(x - roadX(z));
+  var ry = roadY(z);
+  var dunes = fbm(x * 0.012, z * 0.012) * 17 - 7;
+  var ridge = 1 - Math.abs(noise(x * 0.03 + 40, z * 0.014) * 2 - 1);
+  dunes += ridge * ridge * 4.5 + noise(x * 0.11, z * 0.11) * 0.5;
+  dunes += smooth(130, 330, d) * noise(x * 0.006, z * 0.006) * 55;
+  var h = lerp(ry, ry + dunes, smooth(8, 48, d));
+  var k = segmentOf(z), i;
+  for (i = k - 1; i <= k + 1; i++) {
+    var l = lake(i);
+    var dl = Math.hypot(x - l.x, z - l.z);
+    if (dl < l.r * 2.1) {
+      h = lerp(h, l.y + 0.45, smooth(l.r * 2.1, l.r * 1.15, dl) * smooth(7, 16, d));
+      h -= 2.2 * smooth(l.r * 1.15, l.r * 0.35, dl) * smooth(7, 16, d);
+    }
+    var p = puddle(i);
+    var r = Math.hypot((x - p.x) / p.rx, (z - p.z) / p.rz);
+    if (r < 1.15) h -= 0.55 * smooth(1.15, 0.35, r);
+  }
+  return h;
+}
+
+/* مستوى الماء عند نقطة، أو null */
+function waterAt(x, z) {
+  var k = segmentOf(z);
+  for (var i = k - 1; i <= k + 1; i++) {
+    var p = puddle(i);
+    if (Math.hypot((x - p.x) / p.rx, (z - p.z) / p.rz) < 1) return p.y;
+    var l = lake(i);
+    if (Math.hypot(x - l.x, z - l.z) < l.r * 1.15) return l.y;
+  }
+  return null;
+}
+
+/* ===== خامات PBR مولدة برمجياً ===== */
+function canvasTexture(size, paint, srgb) {
+  var c = document.createElement('canvas');
+  c.width = c.height = size;
+  paint(c.getContext('2d'), size);
+  var t = new THREE.CanvasTexture(c);
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  t.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+  if (srgb) t.encoding = THREE.sRGBEncoding;
+  return t;
+}
+function pixels(g, size, fn) {
+  var img = g.createImageData(size, size), d = img.data;
+  for (var y = 0; y < size; y++) {
+    for (var x = 0; x < size; x++) {
+      var c = fn(x, y), i = (y * size + x) * 4;
+      d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; d[i + 3] = 255;
+    }
+  }
+  g.putImageData(img, 0, 0);
+}
+/* ضجيج قابل للتكرار بلا حواف */
+function tileNoise(x, y, period) {
+  var ix = Math.floor(x), iy = Math.floor(y), fx = x - ix, fy = y - iy;
+  fx = fx * fx * (3 - 2 * fx);
+  fy = fy * fy * (3 - 2 * fy);
+  var ax = ix % period, ay = iy % period, bx = (ix + 1) % period, by = (iy + 1) % period;
+  return lerp(lerp(hash(ax, ay), hash(bx, ay), fx), lerp(hash(ax, by), hash(bx, by), fx), fy);
+}
+function normalFromHeight(size, hf, strength) {
+  return canvasTexture(size, function (g) {
+    pixels(g, size, function (x, y) {
+      var dx = (hf((x + 1) % size, y) - hf((x + size - 1) % size, y)) * strength;
+      var dy = (hf(x, (y + 1) % size) - hf(x, (y + size - 1) % size)) * strength;
+      var len = Math.hypot(dx, dy, 1);
+      return [128 - dx / len * 127, 128 + dy / len * 127, 128 + 127 / len];
+    });
+  });
+}
+
+var sandMap = canvasTexture(256, function (g) {
+  pixels(g, 256, function (x, y) {
+    var v = 205 + tileNoise(x / 16, y / 16, 16) * 30 + tileNoise(x / 2, y / 2, 128) * 22 + (hash(x, y) - 0.5) * 24;
+    return [v, v * 0.985, v * 0.955];
+  });
+}, true);
+function sandHeight(x, y) {
+  var warp = tileNoise(x / 32, y / 32, 8) * 5;
+  return Math.sin((y / 256) * Math.PI * 2 * 12 + warp + Math.sin((x / 256) * Math.PI * 4)) * 0.5 + tileNoise(x / 2, y / 2, 128) * 0.35;
+}
+var sandNormal = normalFromHeight(256, sandHeight, 1.4);
+
+var roadMap = canvasTexture(512, function (g, s) {
+  pixels(g, s, function (x, y) {
+    var v = 52 + tileNoise(x / 32, y / 32, 16) * 18 + (hash(x, y) - 0.5) * 34;
+    var sandy = Math.max(smooth(70, 0, x), smooth(s - 70, s, x)) * tileNoise(x / 8, y / 8, 64) * 1.4;
+    return [lerp(v, 190, sandy), lerp(v, 150, sandy), lerp(v * 1.04, 100, sandy)];
+  });
+  g.fillStyle = 'rgba(232,226,208,0.85)';
+  g.fillRect(36, 0, 9, s);
+  g.fillRect(s - 45, 0, 9, s);
+  g.fillStyle = 'rgba(240,196,70,0.9)';
+  g.fillRect(s / 2 - 5, 0, 10, s / 2);
+}, true);
+var roadNormal = normalFromHeight(256, function (x, y) { return tileNoise(x / 3, y / 3, 512) + hash(x, y) * 0.5; }, 1.2);
+
+/* ===== الخامات ===== */
+var terrainMat = new THREE.MeshStandardMaterial({ map: sandMap, normalMap: sandNormal, vertexColors: true, roughness: 0.95, metalness: 0, envMapIntensity: 0.55 });
+var roadMat = new THREE.MeshStandardMaterial({ map: roadMap, normalMap: roadNormal, roughness: 0.72, metalness: 0.02, envMapIntensity: 0.6, polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2 });
+
+/* ===== الأشجار والصخور ===== */
+function merge(list) {
+  var pos = [], nor = [], uv = [];
+  list.forEach(function (geo) {
+    var g = geo.index ? geo.toNonIndexed() : geo;
+    pos.push.apply(pos, g.attributes.position.array);
+    nor.push.apply(nor, g.attributes.normal.array);
+    uv.push.apply(uv, g.attributes.uv.array);
+  });
+  var out = new THREE.BufferGeometry();
+  out.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  out.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3));
+  out.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  return out;
+}
+
+var trunkGeo = new THREE.CylinderGeometry(0.2, 0.42, 7, 7, 10);
+(function () {
+  trunkGeo.translate(0, 3.5, 0);
+  var p = trunkGeo.attributes.position;
+  for (var i = 0; i < p.count; i++) {
+    var y = p.getY(i), t = y / 7;
+    var ring = 1 + (Math.round(y / 0.7) % 2 ? 0.12 : -0.04);
+    p.setX(i, p.getX(i) * ring + t * t * 1.1);
+    p.setZ(i, p.getZ(i) * ring);
+  }
+  trunkGeo.computeVertexNormals();
+})();
+
+var crownGeo = (function () {
+  var fronds = [];
+  for (var f = 0; f < 11; f++) {
+    var g = new THREE.PlaneGeometry(4.4, 1.7, 8, 2);
+    g.rotateX(-Math.PI / 2);
+    g.translate(2.2, 0, 0);
+    var p = g.attributes.position;
+    var lift = 1.5 - (f % 3) * 0.55;
+    for (var i = 0; i < p.count; i++) {
+      var t = p.getX(i) / 4.4;
+      p.setY(i, lift * t * 2 - (2.6 + (f % 2) * 0.7) * t * t - Math.abs(p.getZ(i)) * 0.35);
+    }
+    g.computeVertexNormals();
+    g.rotateY(f / 11 * Math.PI * 2 + (f % 2) * 0.2);
+    g.translate(1.1, 7, 0);
+    fronds.push(g);
+  }
+  return merge(fronds);
+})();
+
+var leafMap = canvasTexture(256, function (g, s) {
+  g.clearRect(0, 0, s, s);
+  g.lineCap = 'round';
+  for (var i = 0; i < 46; i++) {
+    var x = 8 + i * 5.1, len = 118 * Math.sin((i + 3) / 50 * Math.PI);
+    g.strokeStyle = i % 2 ? '#4f7d2a' : '#66942f';
+    g.lineWidth = 6;
+    [-1, 1].forEach(function (side) {
+      g.beginPath();
+      g.moveTo(x, s / 2);
+      g.lineTo(x + 26, s / 2 + side * len);
+      g.stroke();
+    });
+  }
+  g.strokeStyle = '#8a7a35';
+  g.lineWidth = 7;
+  g.beginPath();
+  g.moveTo(0, s / 2);
+  g.lineTo(s - 6, s / 2);
+  g.stroke();
+}, true);
+leafMap.wrapS = leafMap.wrapT = THREE.ClampToEdgeWrapping;
+
+var trunkMat = new THREE.MeshStandardMaterial({ color: 0x8a6a45, roughness: 1, envMapIntensity: 0.5 });
+var leafMat = new THREE.MeshStandardMaterial({ map: leafMap, alphaTest: 0.35, side: THREE.DoubleSide, roughness: 0.8, envMapIntensity: 0.6 });
+var rockGeo = new THREE.DodecahedronGeometry(1, 0);
+var rockMat = new THREE.MeshStandardMaterial({ color: 0x9a7350, roughness: 0.9, flatShading: true, envMapIntensity: 0.5 });
+var bushGeo = new THREE.IcosahedronGeometry(0.8, 0);
+var bushMat = new THREE.MeshStandardMaterial({ color: 0x8c8a48, roughness: 1, flatShading: true });
+
+/* ===== توليد القطع ===== */
+var CHUNK = 128;
+var chunks = new Map();
+var roads = new Map();
+var dummy = new THREE.Object3D();
+var cSand = new THREE.Color(), cTmp = new THREE.Color();
+
+function instanced(geo, mat, matrices) {
+  var m = new THREE.InstancedMesh(geo, mat, matrices.length);
+  for (var i = 0; i < matrices.length; i++) m.setMatrixAt(i, matrices[i]);
+  m.frustumCulled = false;
+  return m;
+}
+function place(x, y, z, ry, sx, sy, sz) {
+  dummy.position.set(x, y, z);
+  dummy.rotation.set(0, ry, 0);
+  dummy.scale.set(sx, sy, sz);
+  dummy.updateMatrix();
+  return dummy.matrix.clone();
+}
+
+function buildChunk(cx, cz) {
+  var res = QUALITY[quality].res, x0 = cx * CHUNK, z0 = cz * CHUNK, step = CHUNK / res;
+  var n = res + 1, i, j;
+  // شبكة ارتفاعات بهامش خلية لحساب العموديات بلا فواصل بين القطع
+  var H = new Float32Array((n + 2) * (n + 2));
+  for (j = -1; j <= n; j++) for (i = -1; i <= n; i++) H[(j + 1) * (n + 2) + i + 1] = height(x0 + i * step, z0 + j * step);
+  function at(a, b) { return H[(b + 1) * (n + 2) + a + 1]; }
+  var pos = new Float32Array(n * n * 3), nor = new Float32Array(n * n * 3), col = new Float32Array(n * n * 3), uv = new Float32Array(n * n * 2);
+  var v = new THREE.Vector3(), lakes = [], k = segmentOf(z0 + CHUNK / 2);
+  for (i = k - 1; i <= k + 1; i++) lakes.push(lake(i));
+  for (j = 0; j < n; j++) {
+    for (i = 0; i < n; i++) {
+      var o = j * n + i, x = x0 + i * step, z = z0 + j * step, h = at(i, j);
+      var onRoad = Math.abs(x - roadX(z)) < 6.5;
+      pos[o * 3] = x; pos[o * 3 + 1] = onRoad ? h - 0.18 : h; pos[o * 3 + 2] = z;
+      v.set(at(i - 1, j) - at(i + 1, j), 2 * step, at(i, j - 1) - at(i, j + 1)).normalize();
+      nor[o * 3] = v.x; nor[o * 3 + 1] = v.y; nor[o * 3 + 2] = v.z;
+      cSand.setHex(0xd8a866).lerp(cTmp.setHex(0xe9c78a), noise(x * 0.02, z * 0.02));
+      cSand.lerp(cTmp.setHex(0x9a6a43), smooth(0.93, 0.72, v.y));
+      for (var q = 0; q < lakes.length; q++) {
+        var dl = Math.hypot(x - lakes[q].x, z - lakes[q].z);
+        if (dl < lakes[q].r * 2) cSand.lerp(cTmp.setHex(0x6f7a35), smooth(lakes[q].r * 2, lakes[q].r * 1.3, dl) * 0.8);
+        if (dl < lakes[q].r * 1.25) cSand.lerp(cTmp.setHex(0x6b4f33), 0.7);
+      }
+      col[o * 3] = cSand.r; col[o * 3 + 1] = cSand.g; col[o * 3 + 2] = cSand.b;
+      uv[o * 2] = x / 9; uv[o * 2 + 1] = -z / 9;
+    }
+  }
+  var idx = [];
+  for (j = 0; j < res; j++) {
+    for (i = 0; i < res; i++) {
+      var a = j * n + i;
+      idx.push(a, a + n, a + 1, a + 1, a + n, a + n + 1);
+    }
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+  geo.setAttribute('normal', new THREE.BufferAttribute(nor, 3));
+  geo.setAttribute('color', new THREE.BufferAttribute(col, 3));
+  geo.setAttribute('uv', new THREE.BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeBoundingSphere();
+
+  var group = new THREE.Group();
+  var ground = new THREE.Mesh(geo, terrainMat);
+  ground.receiveShadow = true;
+  group.add(ground);
+
+  var solids = [], trunks = [], rocks = [], bushes = [], water = [];
+  function tree(x, z, s, ry) {
+    var m = place(x, height(x, z) - 0.3, z, ry, s, s, s);
+    trunks.push(m);
+    solids.push({ x: x, z: z, r: 0.45 * s });
+  }
+  function free(x, z) { return Math.abs(x - roadX(z)) > 10 && waterAt(x, z) === null; }
+  for (i = 0; i < 46; i++) {
+    var rx = x0 + hash(cx * 97 + i, cz * 89) * CHUNK, rz = z0 + hash(cx * 83 + i, cz * 71 + 5) * CHUNK;
+    var kind = hash(cx + i * 31, cz + i * 17), size = hash(i, cx * 7 + cz);
+    if (!free(rx, rz)) continue;
+    var near = Math.abs(rx - roadX(rz)) < 40;
+    if (kind < (near ? 0.3 : 0.1) && noise(rx * 0.015, rz * 0.015) > 0.42) tree(rx, rz, 0.75 + size * 0.55, kind * 40);
+    else if (kind < 0.55) {
+      var s = 0.4 + size * size * 2.2;
+      rocks.push(place(rx, height(rx, rz) + s * 0.15, rz, kind * 30, s, s * 0.65, s * 1.2));
+      if (s > 0.8) solids.push({ x: rx, z: rz, r: s * 0.85 });
+    } else if (kind < 0.85) {
+      var b = 0.4 + size * 0.8;
+      bushes.push(place(rx, height(rx, rz) + b * 0.2, rz, kind * 20, b, b * 0.6, b));
+    }
+  }
+  // الماء ونخيل الواحة: يتبعان القطعة التي تحوي المركز
+  function inside(p) { return p.x >= x0 && p.x < x0 + CHUNK && p.z >= z0 && p.z < z0 + CHUNK; }
+  for (i = k - 2; i <= k + 2; i++) {
+    var p = puddle(i), l = lake(i);
+    if (inside(p)) water.push(makeWater(p.x, p.y, p.z, p.rx, p.rz));
+    if (inside(l)) {
+      water.push(makeWater(l.x, l.y, l.z, l.r * 1.15, l.r * 1.15));
+      for (j = 0; j < 14; j++) {
+        var an = j / 14 * Math.PI * 2 + hash(i, j), rr = l.r * (1.25 + hash(j, i) * 0.45);
+        var tx = l.x + Math.cos(an) * rr, tz = l.z + Math.sin(an) * rr;
+        if (free(tx, tz)) tree(tx, tz, 0.8 + hash(j, i + 9) * 0.6, an + Math.PI);
+      }
+    }
+  }
+  if (trunks.length) {
+    var t = instanced(trunkGeo, trunkMat, trunks), c = instanced(crownGeo, leafMat, trunks);
+    t.castShadow = c.castShadow = true;
+    group.add(t, c);
+  }
+  if (rocks.length) { var r = instanced(rockGeo, rockMat, rocks); r.castShadow = true; group.add(r); }
+  if (bushes.length) group.add(instanced(bushGeo, bushMat, bushes));
+  water.forEach(function (w) { group.add(w); });
+  scene.add(group);
+  return { group: group, solids: solids, water: water };
+}
+
+function disposeChunk(c) {
+  c.group.traverse(function (o) {
+    if (o.isInstancedMesh) o.dispose();
+    else if (o.isMesh && o.material === terrainMat) o.geometry.dispose();
+    else if (o.userData.water) o.material.dispose();
+  });
+  scene.remove(c.group);
+}
+
+var ROAD_LEN = 64;
+function buildRoad(k) {
+  var rows = 40, cols = 8, width = 10.5, pos = [], uv = [], idx = [], i, j;
+  for (j = 0; j <= rows; j++) {
+    var z = k * ROAD_LEN + j * ROAD_LEN / rows;
+    var slope = (roadX(z + 1) - roadX(z - 1)) / 2;
+    var half = width / 2 * Math.hypot(1, slope);
+    for (i = 0; i <= cols; i++) {
+      var x = roadX(z) - half + i / cols * half * 2;
+      pos.push(x, height(x, z) + 0.04, z);
+      uv.push(i / cols, -z / 12);
+    }
+  }
+  for (j = 0; j < rows; j++) {
+    for (i = 0; i < cols; i++) {
+      var a = j * (cols + 1) + i, b = a + cols + 1;
+      idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  var geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  var mesh = new THREE.Mesh(geo, roadMat);
+  mesh.receiveShadow = true;
+  scene.add(mesh);
+  return mesh;
+}
+
+function updateWorld(x, z, budget) {
+  var R = QUALITY[quality].radius;
+  var cx = Math.floor(x / CHUNK), cz = Math.floor(z / CHUNK);
+  var want = [];
+  for (var dz = -R; dz <= R; dz++) for (var dx = -R; dx <= R; dx++) want.push([cx + dx, cz + dz, dx * dx + dz * dz]);
+  want.sort(function (a, b) { return a[2] - b[2]; });
+  for (var i = 0; i < want.length && budget > 0; i++) {
+    var key = want[i][0] + ',' + want[i][1];
+    if (!chunks.has(key)) { chunks.set(key, buildChunk(want[i][0], want[i][1])); budget--; }
+  }
+  chunks.forEach(function (c, key) {
+    var p = key.split(',');
+    if (Math.abs(p[0] - cx) > R + 1 || Math.abs(p[1] - cz) > R + 1) { disposeChunk(c); chunks.delete(key); }
+  });
+  var k0 = Math.floor((z - R * CHUNK - 90) / ROAD_LEN), k1 = Math.floor((z + R * CHUNK + 90) / ROAD_LEN);
+  for (var k = k0; k <= k1; k++) if (!roads.has(k)) roads.set(k, buildRoad(k));
+  roads.forEach(function (m, k) {
+    if (k < k0 || k > k1) { scene.remove(m); m.geometry.dispose(); roads.delete(k); }
+  });
+}
+function clearWorld() {
+  chunks.forEach(disposeChunk);
+  chunks.clear();
+  roads.forEach(function (m) { scene.remove(m); m.geometry.dispose(); });
+  roads.clear();
+}
+
+/* ===== السماء: تشتت جوي حقيقي (Rayleigh + Mie) يُحسب مرة لكل عالم ===== */
+var sunDir = new THREE.Vector3(0.4, 0.35, -0.85).normalize();
+var SKY_VERT = 'varying vec3 vDir; void main(){ vDir = position; vec4 p = projectionMatrix * mat4(mat3(viewMatrix)) * vec4(position,1.0); gl_Position = p.xyww; }';
+var atmosphereMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false, depthTest: false,
+  uniforms: { sunDir: { value: sunDir } },
+  vertexShader: SKY_VERT,
+  fragmentShader: [
+    'varying vec3 vDir; uniform vec3 sunDir;',
+    'const float RE = 6371.0, RA = 6471.0;',
+    'const vec3 BR = vec3(5.5e-3, 13.0e-3, 22.4e-3);',
+    'const float BM = 9.0e-3, HR = 8.0, HM = 1.2, G = 0.76;',
+    'float exitDist(vec3 o, vec3 d){ float b = dot(o,d); return -b + sqrt(max(b*b - dot(o,o) + RA*RA, 0.0)); }',
+    'void main(){',
+    '  vec3 d = normalize(vDir); d.y = max(d.y, 0.002); d = normalize(d);',
+    '  vec3 o = vec3(0.0, RE + 0.2, 0.0);',
+    '  float len = exitDist(o,d) / 16.0;',
+    '  vec3 sr = vec3(0.0), sm = vec3(0.0); float odr = 0.0, odm = 0.0;',
+    '  for(int i=0;i<16;i++){',
+    '    vec3 p = o + d * (float(i)+0.5) * len;',
+    '    float h = length(p) - RE;',
+    '    float dr = exp(-h/HR)*len, dm = exp(-h/HM)*len; odr += dr; odm += dm;',
+    '    float sl = exitDist(p,sunDir) / 8.0; float lr = 0.0, lm = 0.0;',
+    '    for(int j=0;j<8;j++){ float hl = length(p + sunDir*(float(j)+0.5)*sl) - RE; lr += exp(-hl/HR)*sl; lm += exp(-hl/HM)*sl; }',
+    '    vec3 att = exp(-(BR*(odr+lr) + BM*1.1*(odm+lm)));',
+    '    sr += dr*att; sm += dm*att;',
+    '  }',
+    '  float mu = dot(d,sunDir);',
+    '  float pr = 0.0597*(1.0+mu*mu);',
+    '  float pm = 0.1194*((1.0-G*G)*(1.0+mu*mu))/((2.0+G*G)*pow(1.0+G*G-2.0*G*mu,1.5));',
+    '  vec3 c = 17.0 * (pr*BR*sr + pm*BM*sm);',
+    '  float below = smoothstep(0.0, -0.25, normalize(vDir).y);',
+    '  c = mix(c, vec3(0.22,0.14,0.07), below);',
+    '  gl_FragColor = vec4(c, 1.0);',
+    '}'
+  ].join('\n')
+});
+var cubeRT = new THREE.WebGLCubeRenderTarget(256, { type: THREE.HalfFloatType, generateMipmaps: false, minFilter: THREE.LinearFilter });
+var cubeCam = new THREE.CubeCamera(0.1, 10, cubeRT);
+var atmosphereScene = new THREE.Scene();
+var skyBox = new THREE.BoxGeometry(2, 2, 2);
+atmosphereScene.add(new THREE.Mesh(skyBox, atmosphereMat));
+var pmrem = new THREE.PMREMGenerator(renderer);
+var envRT = null;
+
+var skyUniforms = {
+  sky: { value: cubeRT.texture }, time: { value: 0 }, sunDir: { value: sunDir },
+  storm: { value: 0 }, haze: { value: fogColor }, sunColor: { value: new THREE.Color() }
+};
+var skyMat = new THREE.ShaderMaterial({
+  side: THREE.BackSide, depthWrite: false,
+  uniforms: skyUniforms,
+  vertexShader: SKY_VERT,
+  fragmentShader: [
+    'varying vec3 vDir; uniform samplerCube sky; uniform float time, storm; uniform vec3 sunDir, haze, sunColor;',
+    'float h(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }',
+    'float n(vec2 p){ vec2 i = floor(p), f = fract(p); f = f*f*(3.0-2.0*f); return mix(mix(h(i),h(i+vec2(1,0)),f.x), mix(h(i+vec2(0,1)),h(i+1.0),f.x), f.y); }',
+    'float fbm(vec2 p){ float a = 0.5, s = 0.0; for(int i=0;i<5;i++){ s += a*n(p); p = p*2.03 + 11.7; a *= 0.5; } return s; }',
+    'void main(){',
+    '  vec3 d = normalize(vDir);',
+    '  vec3 c = textureCube(sky, d).rgb;',
+    '  float mu = max(dot(d, sunDir), 0.0);',
+    '  c += sunColor * (smoothstep(0.9995, 0.9998, mu) * 18.0 + pow(mu, 350.0) * 1.2);',
+    '  if(d.y > 0.0){',
+    '    vec2 p = d.xz / (d.y + 0.12) * 1.6 + time * vec2(0.012, 0.005);',
+    '    float cover = smoothstep(0.52, 0.82, fbm(p));',
+    '    float lit = clamp(cover - smoothstep(0.52, 0.82, fbm(p + sunDir.xz * 0.18)) + 0.55, 0.0, 1.0);',
+    '    vec3 cloud = mix(vec3(0.32,0.34,0.42), sunColor * 1.15 + 0.12, lit) + sunColor * pow(mu, 8.0) * 0.6;',
+    '    c = mix(c, cloud, cover * smoothstep(0.02, 0.22, d.y) * 0.92);',
+    '  }',
+    '  c = mix(c, haze, smoothstep(0.16, -0.01, d.y));',
+    '  c = mix(c, haze, storm * (1.0 - smoothstep(0.2, 0.9, d.y) * 0.45));',
+    '  gl_FragColor = vec4(c, 1.0);',
+    '}'
+  ].join('\n')
+});
+var skyMesh = new THREE.Mesh(skyBox, skyMat);
+skyMesh.frustumCulled = false;
+skyMesh.renderOrder = -1;
+scene.add(skyMesh);
+
+var sun = new THREE.DirectionalLight(0xffffff, 3);
+sun.shadow.mapSize.set(1024, 1024);
+sun.shadow.camera.left = sun.shadow.camera.bottom = -32;
+sun.shadow.camera.right = sun.shadow.camera.top = 32;
+sun.shadow.camera.far = 220;
+sun.shadow.bias = -0.0008;
+scene.add(sun, sun.target);
+var hemi = new THREE.HemisphereLight(0xbfd4ff, 0x9a6b3a, 0.55);
+scene.add(hemi);
+
+var baseFog = new THREE.Color(), stormFog = new THREE.Color(0xb98350), sunIntensity = 3;
+function setupSky() {
+  var elev = 0.2 + hash(5, 5) * 0.55, az = -0.9 + hash(6, 6) * 1.8;
+  sunDir.set(Math.sin(az) * Math.cos(elev), Math.sin(elev), -Math.cos(az) * Math.cos(elev));
+  var day = smooth(0.2, 0.65, elev);
+  skyUniforms.sunColor.value.setHex(0xffb36b).lerp(cTmp.setHex(0xfff2dc), day);
+  sun.color.copy(skyUniforms.sunColor.value);
+  sunIntensity = 2.3 + day * 0.9;
+  baseFog.setHex(0xe0a873).lerp(cTmp.setHex(0xc9c3b4), day);
+  cubeCam.update(renderer, atmosphereScene);
+  if (envRT) envRT.dispose();
+  envRT = pmrem.fromCubemap(cubeRT.texture);
+  scene.environment = envRT.texture;
+}
+
+/* ===== الماء: مرآة عاكسة ===== */
+var mirrorRT = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType });
+var mirrorCam = new THREE.PerspectiveCamera();
+var mirrorMatrix = new THREE.Matrix4();
+var waterTime = { value: 0 };
+var waterGeo = new THREE.CircleGeometry(1, 48);
+waterGeo.rotateX(-Math.PI / 2);
+
+var waterBase = new THREE.ShaderMaterial({
+  transparent: true,
+  uniforms: {},
+  vertexShader: [
+    'uniform mat4 mirrorMatrix; varying vec3 vWorld; varying vec4 vMirror; varying vec2 vLocal;',
+    'void main(){ vLocal = position.xz; vec4 w = modelMatrix * vec4(position,1.0); vWorld = w.xyz; vMirror = mirrorMatrix * w; gl_Position = projectionMatrix * viewMatrix * w; }'
+  ].join('\n'),
+  fragmentShader: [
+    'uniform sampler2D mirror; uniform samplerCube sky; uniform float time, useMirror, fogDensity; uniform vec3 haze, sunDir, sunColor;',
+    'varying vec3 vWorld; varying vec4 vMirror; varying vec2 vLocal;',
+    'void main(){',
+    '  vec2 p = vWorld.xz; float t = time;',
+    '  vec2 g = vec2(cos(p.x*1.3+t*1.7) + cos((p.x+p.y)*2.7-t*2.3)*0.6, cos(p.y*1.6-t*1.4) + cos((p.x-p.y)*3.1+t*2.0)*0.6) * 0.018;',
+    '  vec3 n = normalize(vec3(-g.x, 1.0, -g.y));',
+    '  vec3 v = normalize(cameraPosition - vWorld);',
+    '  vec3 r = reflect(-v, n); r.y = abs(r.y);',
+    '  vec3 refl = textureCube(sky, r).rgb;',
+    '  if(useMirror > 0.5){ vec2 uv = vMirror.xy / vMirror.w + g * 0.6; refl = texture2D(mirror, clamp(uv, 0.001, 0.999)).rgb; }',
+    '  float fres = 0.38 + 0.62 * pow(1.0 - max(dot(v,n), 0.0), 3.0);',
+    '  vec3 c = mix(vec3(0.015,0.09,0.085), refl, fres);',
+    '  c += sunColor * pow(max(dot(r, sunDir), 0.0), 600.0) * 6.0;',
+    '  float dist = length(cameraPosition - vWorld);',
+    '  c = mix(c, haze, 1.0 - exp(-pow(dist * fogDensity, 2.0)));',
+    '  gl_FragColor = vec4(c, smoothstep(1.0, 0.82, length(vLocal)) * 0.96);',
+    '}'
+  ].join('\n')
+});
+var fogUniform = { value: 0.004 };
+function makeWater(x, y, z, rx, rz) {
+  var m = waterBase.clone();
+  // الخامات منفصلة لكن القيم مشتركة بين كل المسطحات
+  m.uniforms = {
+    mirror: { value: mirrorRT.texture }, mirrorMatrix: { value: mirrorMatrix }, sky: { value: cubeRT.texture },
+    time: waterTime, useMirror: { value: 0 }, fogDensity: fogUniform,
+    haze: { value: fogColor }, sunDir: { value: sunDir }, sunColor: skyUniforms.sunColor
+  };
+  var mesh = new THREE.Mesh(waterGeo, m);
+  mesh.scale.set(rx, 1, rz);
+  mesh.position.set(x, y, z);
+  mesh.userData.water = true;
+  mesh.renderOrder = 1;
+  return mesh;
+}
+
+var clipPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
+var fwd = new THREE.Vector3();
+function renderMirror() {
+  var best = null, bestD = 90, all = [];
+  chunks.forEach(function (c) { c.water.forEach(function (w) { all.push(w); }); });
+  all.forEach(function (w) {
+    w.material.uniforms.useMirror.value = 0;
+    var d = Math.hypot(w.position.x - car.x, w.position.z - car.z) - w.scale.x;
+    if (d < bestD && camera.position.y > w.position.y + 0.2) { bestD = d; best = w; }
+  });
+  if (!best || !QUALITY[quality].mirror) return;
+  var y = best.position.y;
+  camera.getWorldDirection(fwd);
+  mirrorCam.position.set(camera.position.x, 2 * y - camera.position.y, camera.position.z);
+  mirrorCam.up.set(0, 1, 0);
+  mirrorCam.lookAt(mirrorCam.position.x + fwd.x, mirrorCam.position.y - fwd.y, mirrorCam.position.z + fwd.z);
+  mirrorCam.projectionMatrix.copy(camera.projectionMatrix);
+  mirrorCam.updateMatrixWorld();
+  mirrorMatrix.set(0.5, 0, 0, 0.5, 0, 0.5, 0, 0.5, 0, 0, 0.5, 0.5, 0, 0, 0, 1);
+  mirrorMatrix.multiply(mirrorCam.projectionMatrix).multiply(mirrorCam.matrixWorldInverse);
+  all.forEach(function (w) { w.visible = false; });
+  dustPoints.visible = sandPoints.visible = false;
+  clipPlane.constant = -y + 0.03;
+  renderer.clippingPlanes = [clipPlane];
+  renderer.setRenderTarget(mirrorRT);
+  renderer.clear();
+  renderer.render(scene, mirrorCam);
+  renderer.clippingPlanes = [];
+  dustPoints.visible = sandPoints.visible = true;
+  all.forEach(function (w) {
+    w.visible = true;
+    w.material.uniforms.useMirror.value = Math.abs(w.position.y - y) < 0.15 ? 1 : 0;
+  });
+}
+
+/* ===== السيارة ===== */
+function std(color, rough, metal, extra) {
+  var o = { color: color, roughness: rough, metalness: metal };
+  for (var k in extra) o[k] = extra[k];
+  return new THREE.MeshStandardMaterial(o);
+}
+function profile(points, width, bevel) {
+  var s = new THREE.Shape();
+  s.moveTo(points[0][0], points[0][1]);
+  for (var i = 1; i < points.length; i++) s.lineTo(points[i][0], points[i][1]);
+  var g = new THREE.ExtrudeGeometry(s, { depth: width - bevel * 2, bevelEnabled: true, bevelThickness: bevel, bevelSize: bevel, bevelSegments: 2 });
+  g.translate(0, 0, -(width - bevel * 2) / 2);
+  g.rotateY(-Math.PI / 2);
+  return g;
+}
+
+var carMesh = new THREE.Group();
+var carBody = new THREE.Group();
+var wheels = [], frontPivots = [];
+(function buildCar() {
+  var paint = std(0x20252b, 0.24, 0.72, { envMapIntensity: 1.35 });
+  var scratchMat = std(0x9b9b96, 0.82, 0.18);
+  var darkScratch = std(0x111315, 0.9, 0.05);
+  var glass = std(0x101a24, 0.06, 0.9, { envMapIntensity: 1.6 });
+  var black = std(0x151515, 0.8, 0.1);
+  var chrome = std(0xcfd2d6, 0.18, 1);
+  var head = std(0xfff6d0, 0.3, 0, { emissive: 0xfff0b0, emissiveIntensity: 1.6 });
+  var tail = std(0x7a0d0d, 0.3, 0, { emissive: 0xff1a10, emissiveIntensity: 0.7 });
+  function add(geo, mat, x, y, z, parent) {
+    var m = new THREE.Mesh(geo, mat);
+    m.position.set(x || 0, y || 0, z || 0);
+    m.castShadow = true;
+    (parent || carBody).add(m);
+    return m;
+  }
+  add(profile([[-2.2, 0.55], [2.15, 0.55], [2.3, 0.8], [2.2, 1.02], [1.15, 1.18], [-1.75, 1.22], [-2.28, 1.1], [-2.3, 0.75]], 2.05, 0.1), paint);
+  add(profile([[-1.55, 1.24], [1.12, 1.2], [0.35, 1.82], [-0.95, 1.86]], 1.82, 0.07), glass);
+  add(profile([[-1.0, 1.85], [0.38, 1.81], [0.2, 1.93], [-0.85, 1.96]], 1.78, 0.05), paint);
+  add(new THREE.BoxGeometry(1.9, 0.62, 0.09), paint, 0, 1.52, -0.3);
+  add(new THREE.BoxGeometry(2.14, 0.22, 0.25), black, 0, 0.62, 2.22);
+  add(new THREE.BoxGeometry(2.14, 0.22, 0.25), black, 0, 0.62, -2.24);
+  // شبك أمامي مزدوج ولمسات رياضية مستوحاة من سيارات BMW.
+  add(new THREE.BoxGeometry(0.34, 0.36, 0.08), black, -0.22, 0.91, 2.37);
+  add(new THREE.BoxGeometry(0.34, 0.36, 0.08), black, 0.22, 0.91, 2.37);
+  add(new THREE.BoxGeometry(0.8, 0.2, 0.06), chrome, 0, 0.84, 2.36);
+  add(new THREE.BoxGeometry(1.5, 0.09, 0.3), black, 0, 1.36, -2.1);
+  // خدوش رفيعة وغير منتظمة على الأبواب والرفارف.
+  for (var sc = 0; sc < 15; sc++) {
+    var side = sc % 2 ? 1 : -1;
+    var scratch = add(new THREE.BoxGeometry(0.025 + (sc % 3) * 0.018, 0.012, 0.22 + (sc % 4) * 0.09),
+      sc % 3 ? scratchMat : darkScratch, side * (1.035 + (sc % 4) * 0.008),
+      0.78 + (sc % 5) * 0.075, -1.35 + (sc % 7) * 0.42);
+    scratch.rotation.y = (sc % 2 ? 1 : -1) * (0.12 + (sc % 4) * 0.08);
+  }
+  // شعار دائري صغير على مقدمة السيارة.
+  var badge = add(new THREE.CylinderGeometry(0.16, 0.16, 0.025, 24), chrome, 0, 1.13, 2.39);
+  badge.rotation.x = Math.PI / 2;
+  [-1, 1].forEach(function (s) {
+    add(new THREE.BoxGeometry(0.42, 0.16, 0.08), head, s * 0.68, 0.9, 2.33);
+    add(new THREE.BoxGeometry(0.46, 0.17, 0.08), tail, s * 0.66, 0.96, -2.38);
+    add(new THREE.BoxGeometry(0.22, 0.14, 0.18), paint, s * 1.12, 1.35, 0.85);
+    add(new THREE.CylinderGeometry(0.09, 0.09, 0.3, 8).rotateX(Math.PI / 2), chrome, s * 0.55, 0.55, -2.36);
+  });
+  var tire = new THREE.CylinderGeometry(0.5, 0.5, 0.38, 20).rotateZ(Math.PI / 2);
+  var rim = new THREE.CylinderGeometry(0.31, 0.31, 0.4, 14).rotateZ(Math.PI / 2);
+  var spoke = new THREE.BoxGeometry(0.43, 0.56, 0.08);
+  [-1, 1].forEach(function (sx) {
+    [-1, 1].forEach(function (sz) {
+      var pivot = new THREE.Group(), wheel = new THREE.Group();
+      pivot.position.set(sx * 1.02, 0.5, sz * 1.45);
+      add(tire, black, 0, 0, 0, wheel);
+      add(rim, chrome, 0, 0, 0, wheel);
+      for (var i = 0; i < 3; i++) add(spoke, black, 0, 0, 0, wheel).rotation.x = i * Math.PI / 3;
+      pivot.add(wheel);
+      carMesh.add(pivot);
+      wheels.push(wheel);
+      if (sz === 1) frontPivots.push(pivot);
+    });
+  });
+})();
+carMesh.add(carBody);
+carMesh.rotation.order = 'YXZ';
+scene.add(carMesh);
+
+var car = { x: 0, y: 0, z: 0, h: Math.PI, vx: 0, vz: 0, vy: 0, pitch: 0, roll: 0, steer: 0, air: false, wet: false, offroad: false };
+
+function resetCar() {
+  var z = car.z;
+  var k = segmentOf(z);
+  for (var i = k - 1; i <= k + 1; i++) {
+    var p = puddle(i);
+    if (Math.abs(z - p.z) < p.rz + 4) z = p.z + p.rz + 6;
+  }
+  car.z = z;
+  car.x = roadX(z) + 2.2;
+  car.y = height(car.x, z);
+  car.h = Math.atan2(-(roadX(z + 1) - roadX(z - 1)) / 2, -1);
+  car.vx = car.vz = car.vy = car.steer = 0;
+  car.air = false;
+  camSnap = true;
+}
+
+/* ===== الجزيئات على GPU ===== */
+var PARTICLE_FRAG = [
+  'varying float vAlpha; varying vec3 vColor; varying float vSeed;',
+  'void main(){ vec2 p = gl_PointCoord - 0.5; float a = atan(p.y, p.x);',
+  '  float r = length(p) * (1.0 + 0.18 * sin(a * 3.0 + vSeed * 30.0) + 0.1 * sin(a * 7.0 + vSeed * 11.0));',
+  '  float s = smoothstep(0.5, 0.06, r); if(s * vAlpha < 0.01) discard;',
+  '  gl_FragColor = vec4(vColor, s * vAlpha); }'
+].join('\n');
+
+var MAX_DUST = 1400, dustNext = 0;
+var dustGeo = new THREE.BufferGeometry();
+var dPos = new THREE.BufferAttribute(new Float32Array(MAX_DUST * 3), 3);
+var dVel = new THREE.BufferAttribute(new Float32Array(MAX_DUST * 3), 3);
+var dCol = new THREE.BufferAttribute(new Float32Array(MAX_DUST * 3), 3);
+var dInfo = new THREE.BufferAttribute(new Float32Array(MAX_DUST * 4), 4); // وقت الولادة، العمر، الحجم، الجاذبية
+for (var di = 0; di < MAX_DUST; di++) dInfo.setXYZW(di, -100, 1, 1, 0);
+[dPos, dVel, dCol, dInfo].forEach(function (a) { a.setUsage(THREE.DynamicDrawUsage); });
+dustGeo.setAttribute('position', dPos);
+dustGeo.setAttribute('velocity', dVel);
+dustGeo.setAttribute('tint', dCol);
+dustGeo.setAttribute('info', dInfo);
+var pointScale = { value: 600 }, particleTime = { value: 0 };
+var dustMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: { time: particleTime, scale: pointScale },
+  vertexShader: [
+    'attribute vec3 velocity, tint; attribute vec4 info; uniform float time, scale;',
+    'varying float vAlpha; varying vec3 vColor; varying float vSeed;',
+    'void main(){',
+    '  float age = time - info.x; float k = clamp(age / info.y, 0.0, 1.0);',
+    '  vec3 p = position + velocity * (1.0 - exp(-1.6 * age)) / 1.6;',
+    '  p.y -= 0.5 * info.w * age * age;',
+    '  vAlpha = (age < 0.0 || k >= 1.0) ? 0.0 : (1.0 - k) * min(1.0, age * 8.0) * 0.55;',
+    '  vColor = tint; vSeed = fract(info.x * 7.31);',
+    '  vec4 mv = viewMatrix * vec4(p, 1.0);',
+    '  gl_PointSize = min(220.0, info.z * (0.4 + k * 2.2) * scale / max(1.0, -mv.z));',
+    '  gl_Position = projectionMatrix * mv;',
+    '}'
+  ].join('\n'),
+  fragmentShader: PARTICLE_FRAG
+});
+var dustPoints = new THREE.Points(dustGeo, dustMat);
+dustPoints.frustumCulled = false;
+dustPoints.renderOrder = 2;
+scene.add(dustPoints);
+
+function emit(x, y, z, vx, vy, vz, color, life, size, gravity) {
+  var i = dustNext;
+  dustNext = (dustNext + 1) % MAX_DUST;
+  dPos.setXYZ(i, x, y, z);
+  dVel.setXYZ(i, vx, vy, vz);
+  dCol.setXYZ(i, color.r, color.g, color.b);
+  dInfo.setXYZW(i, particleTime.value, life, size, gravity);
+  dPos.needsUpdate = dVel.needsUpdate = dCol.needsUpdate = dInfo.needsUpdate = true;
+}
+
+var MAX_SAND = 6000;
+var sandGeo = new THREE.BufferGeometry();
+(function () {
+  var seeds = new Float32Array(MAX_SAND * 3);
+  for (var i = 0; i < seeds.length; i++) seeds[i] = Math.random();
+  sandGeo.setAttribute('position', new THREE.BufferAttribute(seeds, 3));
+})();
+var sandUniforms = { time: particleTime, scale: pointScale, storm: { value: 0 }, center: { value: new THREE.Vector3() }, color: { value: new THREE.Color(0xd9a567) } };
+var sandMat = new THREE.ShaderMaterial({
+  transparent: true, depthWrite: false,
+  uniforms: sandUniforms,
+  vertexShader: [
+    'uniform float time, scale, storm; uniform vec3 center, color;',
+    'varying float vAlpha; varying vec3 vColor; varying float vSeed;',
+    'void main(){',
+    '  vec3 s = position; vec3 box = vec3(90.0, 22.0, 90.0);',
+    '  vec3 wind = vec3(3.0 + storm * 26.0, 0.0, 1.0 + storm * 7.0) * (0.6 + s.y * 0.8);',
+    '  vec3 p = s * box + wind * time; p.y = s.y * s.y * box.y + sin(time * 2.0 + s.x * 40.0) * (0.3 + storm);',
+    '  p.xz = mod(p.xz - center.xz + box.xz * 0.5, box.xz) - box.xz * 0.5 + center.xz;',
+    '  p.y += center.y - 1.0;',
+    '  vec4 mv = viewMatrix * vec4(p, 1.0);',
+    '  float big = step(0.93, fract(s.x * 91.7)) * storm;',
+    '  vAlpha = mix(0.3, 0.55, storm) * (1.0 - big * 0.8) * smoothstep(1.5, 6.0, -mv.z);',
+    '  vColor = color; vSeed = s.z;',
+    '  gl_PointSize = min(200.0, (0.06 + s.z * 0.09 + big * 4.0) * scale / max(1.0, -mv.z));',
+    '  gl_Position = projectionMatrix * mv;',
+    '}'
+  ].join('\n'),
+  fragmentShader: PARTICLE_FRAG
+});
+var sandPoints = new THREE.Points(sandGeo, sandMat);
+sandPoints.frustumCulled = false;
+sandPoints.renderOrder = 2;
+scene.add(sandPoints);
+
+/* ===== العاصفة الرملية ===== */
+var storm = 0, stormLeft = 0, stormWait = 45;
+function startStorm() {
+  if (stormLeft > 0) { stormLeft = 0; return; }
+  stormLeft = 25;
+  flash('عاصفة رملية!', 2);
+}
+function updateStorm(dt) {
+  if (stormLeft > 0) {
+    stormLeft -= dt;
+    if (stormLeft <= 0) stormWait = 50 + Math.random() * 50;
+  } else {
+    stormWait -= dt;
+    if (stormWait <= 0) startStorm();
+  }
+  storm += ((stormLeft > 0 ? 1 : 0) - storm) * Math.min(1, dt * 0.6);
+  var far = QUALITY[quality].far;
+  var density = lerp(1.55 / far, 0.024, storm);
+  scene.fog.density = fogUniform.value = density;
+  fogColor.copy(baseFog).lerp(stormFog, storm);
+  scene.fog.color.copy(fogColor);
+  skyUniforms.storm.value = sandUniforms.storm.value = storm;
+  sun.intensity = sunIntensity * (1 - storm * 0.65);
+  hemi.intensity = 0.55 + storm * 0.25;
+}
+
+/* ===== المعالجة اللاحقة: motion blur + تصحيح الألوان ===== */
+var colorRT = new THREE.WebGLRenderTarget(16, 16, { type: THREE.HalfFloatType });
+colorRT.depthTexture = new THREE.DepthTexture(16, 16);
+var prevViewProj = new THREE.Matrix4(), viewProj = new THREE.Matrix4(), invViewProj = new THREE.Matrix4();
+var postUniforms = {
+  tColor: { value: colorRT.texture }, tDepth: { value: colorRT.depthTexture },
+  invViewProj: { value: invViewProj }, prevViewProj: { value: prevViewProj }, camPos: { value: camera.position },
+  strength: { value: 0 }, storm: { value: 0 }, time: particleTime
+};
+var postMat = null;
+function makePost(samples) {
+  if (postMat) postMat.dispose();
+  postMat = new THREE.ShaderMaterial({
+    depthTest: false, depthWrite: false,
+    uniforms: postUniforms,
+    defines: { SAMPLES: samples },
+    vertexShader: 'varying vec2 vUv; void main(){ vUv = uv; gl_Position = vec4(position.xy, 0.0, 1.0); }',
+    fragmentShader: [
+      'uniform sampler2D tColor, tDepth; uniform mat4 invViewProj, prevViewProj; uniform vec3 camPos; uniform float strength, storm, time;',
+      'varying vec2 vUv;',
+      'vec3 aces(vec3 x){ return clamp((x*(2.51*x+0.03))/(x*(2.43*x+0.59)+0.14), 0.0, 1.0); }',
+      'void main(){',
+      '  vec3 c = texture2D(tColor, vUv).rgb;',
+      '#if SAMPLES > 0',
+      '  float z = texture2D(tDepth, vUv).r;',
+      '  vec4 w = invViewProj * vec4(vUv*2.0-1.0, z*2.0-1.0, 1.0); w /= w.w;',
+      '  vec4 q = prevViewProj * w;',
+      '  vec2 vel = (vUv - (q.xy/q.w*0.5+0.5)) * strength * smoothstep(9.0, 22.0, distance(w.xyz, camPos));',
+      '  float l = length(vel); if(l > 0.035) vel *= 0.035/l;',
+      '  if(l > 0.0008){ for(int i=1;i<SAMPLES;i++){ c += texture2D(tColor, vUv - vel * (float(i)/float(SAMPLES-1) - 0.5)).rgb; } c /= float(SAMPLES); }',
+      '#endif',
+      '  c = aces(c * 0.68);',
+      '  float lum = dot(c, vec3(0.2126,0.7152,0.0722));',
+      '  c = mix(vec3(lum), c, 1.12 - storm * 0.3);',
+      '  c *= mix(vec3(0.93,0.99,1.07), vec3(1.07,1.0,0.9), smoothstep(0.05, 0.75, lum));',
+      '  c = mix(c, c*c*(3.0-2.0*c), 0.22);',
+      '  c = mix(c, c * vec3(1.08,0.93,0.72), storm * 0.6);',
+      '  vec2 v = vUv - 0.5; c *= 1.0 - dot(v,v) * 0.55;',
+      '  c = pow(max(c, 0.0), vec3(1.0/2.2));',
+      '  c += (fract(sin(dot(gl_FragCoord.xy + time, vec2(12.9898,78.233))) * 43758.5453) - 0.5) / 255.0;',
+      '  gl_FragColor = vec4(c, 1.0);',
+      '}'
+    ].join('\n')
+  });
+  quad.material = postMat;
+}
+var quad = new THREE.Mesh(new THREE.PlaneGeometry(2, 2));
+var postScene = new THREE.Scene();
+postScene.add(quad);
+var postCam = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
+
+function resize() {
+  var w = window.innerWidth, h = window.innerHeight, q = QUALITY[quality];
+  var ratio = Math.min(window.devicePixelRatio || 1, 1.5) * q.scale;
+  var pw = Math.max(1, Math.round(w * ratio)), ph = Math.max(1, Math.round(h * ratio));
+  renderer.setPixelRatio(1);
+  renderer.setSize(pw, ph, false);
+  renderer.domElement.style.width = w + 'px';
+  renderer.domElement.style.height = h + 'px';
+  colorRT.setSize(pw, ph);
+  if (q.mirror) mirrorRT.setSize(Math.max(1, pw * q.mirror | 0), Math.max(1, ph * q.mirror | 0));
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  pointScale.value = ph / (2 * Math.tan(camera.fov * Math.PI / 360));
+}
+window.addEventListener('resize', resize);
+
+function setQuality(q) {
+  quality = q;
+  var s = QUALITY[q];
+  sun.castShadow = s.shadows;
+  renderer.shadowMap.enabled = s.shadows;
+  [terrainMat, roadMat, trunkMat, leafMat, rockMat, bushMat].forEach(function (m) { m.needsUpdate = true; });
+  carMesh.traverse(function (o) { if (o.isMesh) o.material.needsUpdate = true; });
+  sandGeo.setDrawRange(0, s.sand);
+  makePost(s.blur);
+  resize();
+  clearWorld();
+  updateWorld(car.x, car.z, 99);
+  document.getElementById('qBtn').textContent = 'الجودة: ' + s.name;
+}
+
+/* ===== الصوت: محرك ورياح ===== */
+var audio = null, engine = null, engineGain = null, windGain = null, engineFilter = null, soundOn = true;
+var currentGear = 1, gearShiftTimer = 0, lastGear = 1;
+function initAudio() {
+  if (audio) { if (audio.state === 'suspended') audio.resume(); return; }
+  var AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
+  try { audio = new AC(); } catch (err) { audio = null; return; }
+  engine = audio.createOscillator();
+  engine.type = 'sawtooth';
+  engineFilter = audio.createBiquadFilter();
+  engineFilter.type = 'lowpass';
+  engineFilter.frequency.value = 520;
+  engineGain = audio.createGain();
+  engineGain.gain.value = 0;
+  engine.connect(engineFilter);
+  engineFilter.connect(engineGain);
+  engineGain.connect(audio.destination);
+  engine.start();
+  var buf = audio.createBuffer(1, audio.sampleRate * 2, audio.sampleRate), data = buf.getChannelData(0), last = 0;
+  for (var i = 0; i < data.length; i++) { last = last * 0.97 + (Math.random() * 2 - 1) * 0.17; data[i] = last; }
+  var wind = audio.createBufferSource();
+  wind.buffer = buf;
+  wind.loop = true;
+  windGain = audio.createGain();
+  windGain.gain.value = 0;
+  wind.connect(windGain);
+  windGain.connect(audio.destination);
+  wind.start();
+}
+function toggleSound() {
+  soundOn = !soundOn;
+  document.getElementById('sBtn').textContent = 'الصوت: ' + (soundOn ? 'يعمل' : 'مغلق');
+}
+document.addEventListener('visibilitychange', function () {
+  if (audio) { if (document.hidden) audio.suspend(); else audio.resume(); }
+});
+
+/* ===== التحكم ===== */
+var keys = { up: false, down: false, left: false, right: false, brake: false };
+var KEYMAP = { KeyW: 'up', ArrowUp: 'up', KeyS: 'down', ArrowDown: 'down', KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', Space: 'brake' };
+var camMode = 0;
+var ACTIONS = {
+  world: function () { newWorld(1 + Math.floor(Math.random() * 1000000)); flash('عالم جديد', 1.5); },
+  storm: startStorm,
+  camera: function () { camMode = (camMode + 1) % 3; camSnap = true; },
+  quality: function () { autoQuality = false; setQuality((quality + 1) % 3); },
+  reset: resetCar,
+  sound: toggleSound
+};
+var ACTION_KEYS = { KeyN: 'world', KeyT: 'storm', KeyC: 'camera', KeyG: 'quality', KeyR: 'reset', KeyM: 'sound' };
+window.addEventListener('keydown', function (e) {
+  initAudio();
+  if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = true; e.preventDefault(); return; }
+  if (ACTION_KEYS[e.code] && !e.repeat) ACTIONS[ACTION_KEYS[e.code]]();
+});
+window.addEventListener('keyup', function (e) {
+  if (KEYMAP[e.code]) { keys[KEYMAP[e.code]] = false; e.preventDefault(); }
+});
+window.addEventListener('blur', function () { for (var k in keys) keys[k] = false; });
+window.addEventListener('pointerdown', function () {
+  try { initAudio(); } catch (err) {
+    // الصوت اختياري؛ تعطل الصوت لا يوقف عالم اللعبة أو القيادة.
+    audio = null;
+  }
+});
+var settingsEl = document.getElementById('settings');
+document.getElementById('settingsBtn').addEventListener('click', function () { settingsEl.classList.add('open'); });
+document.getElementById('closeSettings').addEventListener('click', function () { settingsEl.classList.remove('open'); });
+settingsEl.addEventListener('click', function (e) { if (e.target === settingsEl) settingsEl.classList.remove('open'); });
+settingsEl.querySelectorAll('button[data-act]').forEach(function (b) {
+  b.addEventListener('click', function () { ACTIONS[b.dataset.act](); b.blur(); });
+});
+if ('ontouchstart' in window) document.body.classList.add('touch');
+document.querySelectorAll('#touch button').forEach(function (b) {
+  function set(v) { return function (e) { e.preventDefault(); keys[b.dataset.key] = v; }; }
+  b.addEventListener('pointerdown', set(true));
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (n) { b.addEventListener(n, set(false)); });
+  b.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+});
+
+var msgEl = document.getElementById('msg'), msgTime = 0;
+function flash(t, s) { msgEl.textContent = t; msgEl.style.display = 'block'; msgTime = s; }
+
+/* ===== فيزياء القيادة ===== */
+var dustSand = new THREE.Color(0xd29a5c), dustRoad = new THREE.Color(0xb9a58c), splash = new THREE.Color(0xcfe4e6);
+var emitAcc = 0;
+
+function updateCar(dt) {
+  var fx = Math.sin(car.h), fz = Math.cos(car.h), rx = -fz, rz = fx;
+  var vf = car.vx * fx + car.vz * fz, vs = car.vx * rx + car.vz * rz;
+  car.offroad = Math.abs(car.x - roadX(car.z)) > 6;
+  var level = waterAt(car.x, car.z);
+  car.wet = level !== null && car.y < level - 0.02;
+  if (!car.air) {
+    var top = car.offroad ? 34 : 52;
+    if (keys.up) vf += (vf < -0.5 ? 30 : 17 * Math.max(0, 1 - Math.max(0, vf) / top)) * dt;
+    if (keys.down) vf = vf > 0.5 ? vf - 28 * dt : Math.max(-10, vf - 9 * dt);
+    if (keys.brake) vf -= Math.sign(vf) * Math.min(Math.abs(vf), 9 * dt);
+    var drag = 0.05 + (car.offroad ? 0.14 : 0) + (car.wet ? 0.85 : 0) + (keys.up || keys.down ? 0 : 0.3);
+    vf *= Math.exp(-drag * dt);
+    var ahead = height(car.x + fx * 2, car.z + fz * 2), behind = height(car.x - fx * 2, car.z - fz * 2);
+    vf -= (ahead - behind) / 4 * 9 * dt;
+    var grip = keys.brake ? 1.4 : (car.wet ? 2.5 : (car.offroad ? 4.5 : 8.5));
+    vs *= Math.exp(-grip * dt);
+    var input = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+    car.steer += (input - car.steer) * Math.min(1, dt * 8);
+    car.h -= car.steer * 2.3 * Math.max(-1, Math.min(1, vf / 9)) * (1 - 0.5 * Math.min(1, Math.abs(vf) / 50)) * (keys.brake ? 1.4 : 1) * dt;
+    car.vx = fx * vf + rx * vs;
+    car.vz = fz * vf + rz * vs;
+    // الرياح تدفع السيارة أثناء العاصفة
+    car.vx += storm * 1.3 * Math.min(1, Math.abs(vf) / 10) * dt;
+  }
+  car.x += car.vx * dt;
+  car.z += car.vz * dt;
+
+  // الاصطدام بالنخيل والصخور
+  var cx = Math.floor(car.x / CHUNK), cz = Math.floor(car.z / CHUNK);
+  for (var dz = -1; dz <= 1; dz++) {
+    for (var dx = -1; dx <= 1; dx++) {
+      var chunk = chunks.get((cx + dx) + ',' + (cz + dz));
+      if (!chunk) continue;
+      chunk.solids.forEach(function (o) {
+        [1.3, -1.3].forEach(function (off) {
+          var ox = car.x + Math.sin(car.h) * off - o.x, oz = car.z + Math.cos(car.h) * off - o.z;
+          var d = Math.hypot(ox, oz), min = o.r + 1.1;
+          if (d < min && d > 0.001) {
+            var nx = ox / d, nz = oz / d, vn = car.vx * nx + car.vz * nz;
+            car.x += nx * (min - d);
+            car.z += nz * (min - d);
+            if (vn < 0) { car.vx -= 1.25 * vn * nx; car.vz -= 1.25 * vn * nz; car.vx *= 0.8; car.vz *= 0.8; }
+          }
+        });
+      });
+    }
+  }
+
+  // التعليق: ارتفاع الأرض تحت العجلات الأربع
+  fx = Math.sin(car.h); fz = Math.cos(car.h);
+  function wheelH(f, s) { return height(car.x + fx * f + fz * s, car.z + fz * f - fx * s); }
+  var fl = wheelH(1.45, 1.02), fr = wheelH(1.45, -1.02), bl = wheelH(-1.45, 1.02), br = wheelH(-1.45, -1.02);
+  var ground = (fl + fr + bl + br) / 4;
+  car.vy -= 20 * dt;
+  var y = car.y + car.vy * dt;
+  if (y <= ground) {
+    if (car.air && car.vy < -9) { car.vx *= 0.9; car.vz *= 0.9; }
+    car.vy = Math.max(-2, Math.min(14, (ground - car.y) / Math.max(dt, 0.001)));
+    y = ground;
+    car.air = false;
+  } else car.air = y - ground > 0.18;
+  car.y = y;
+  var k = Math.min(1, dt * (car.air ? 1 : 12));
+  car.pitch += ((car.air ? 0.06 : -Math.atan2((fl + fr - bl - br) / 2, 2.9)) - car.pitch) * k;
+  car.roll += ((car.air ? 0 : Math.atan2((fl + bl - fr - br) / 2, 2.04)) - car.roll) * k;
+
+  carMesh.position.set(car.x, car.y, car.z);
+  carMesh.rotation.set(car.pitch, car.h, car.roll);
+  carBody.rotation.z = -car.steer * Math.min(1, Math.abs(vf) / 30) * 0.055;
+  frontPivots.forEach(function (p) { p.rotation.y = -car.steer * 0.45; });
+  wheels.forEach(function (w) { w.rotation.x += vf * dt / 0.5; });
+
+  // غبار ورذاذ من العجلات الخلفية
+  var speed = Math.hypot(car.vx, car.vz);
+  if (!car.air && speed > 3) {
+    emitAcc += dt * Math.min(90, speed * (car.wet ? 6 : (car.offroad ? 3.2 : (Math.abs(vs) > 3 ? 3 : 0.5))));
+    while (emitAcc >= 1) {
+      emitAcc -= 1;
+      var side = Math.random() < 0.5 ? -1 : 1;
+      var ex = car.x - fx * 1.9 + fz * side, ez = car.z - fz * 1.9 - fx * side;
+      if (car.wet) emit(ex, level + 0.1, ez, car.vx * 0.3 + fz * side * (2 + Math.random() * 6), 4 + Math.random() * 6, car.vz * 0.3 - fx * side * (2 + Math.random() * 6), splash, 0.9, 0.35 + Math.random() * 0.4, 16);
+      else emit(ex, car.y + 0.2, ez, car.vx * 0.2 + (Math.random() - 0.5) * 4, 1 + Math.random() * 2.5, car.vz * 0.2 + (Math.random() - 0.5) * 4, car.offroad ? dustSand : dustRoad, 1.6 + Math.random(), 0.7 + Math.random() * 0.8, 0.4);
+    }
+  }
+}
+
+/* ===== الكاميرا الخلفية ===== */
+var camSnap = true, camYaw = Math.PI;
+var lookAt = new THREE.Vector3(), camGoal = new THREE.Vector3();
+function updateCamera(dt) {
+  var speed = Math.hypot(car.vx, car.vz);
+  var diff = Math.atan2(Math.sin(car.h - camYaw), Math.cos(car.h - camYaw));
+  camYaw += diff * (camSnap ? 1 : Math.min(1, dt * 4.5));
+  var fx = Math.sin(camYaw), fz = Math.cos(camYaw);
+  var dist = [7.2, 13, -0.4][camMode], up = [3.0, 5.2, 2.15][camMode];
+  if (camMode === 2) { fx = Math.sin(car.h); fz = Math.cos(car.h); }
+  camGoal.set(car.x - fx * dist, car.y + up, car.z - fz * dist);
+  camGoal.y = Math.max(camGoal.y, height(camGoal.x, camGoal.z) + 1.2);
+  if (camSnap || camMode === 2) camera.position.copy(camGoal);
+  else {
+    camera.position.x = camGoal.x;
+    camera.position.z = camGoal.z;
+    camera.position.y += (camGoal.y - camera.position.y) * Math.min(1, dt * 7);
+  }
+  carMesh.visible = true;
+  lookAt.set(car.x + fx * 9, car.y + (camMode === 2 ? 1.7 : 0.75), car.z + fz * 9);
+  camera.lookAt(lookAt);
+  var fov = 62 + Math.min(16, speed * 0.34);
+  if (Math.abs(camera.fov - fov) > 0.05) { camera.fov += (fov - camera.fov) * Math.min(1, dt * 4); camera.updateProjectionMatrix(); }
+  camera.updateMatrixWorld();
+  camSnap = false;
+}
+
+/* ===== عالم جديد ===== */
+function newWorld(seed) {
+  worldSeed = seed;
+  for (var i = 0; i < 4; i++) phase[i] = hash(i, 99) * Math.PI * 2;
+  clearWorld();
+  setupSky();
+  car.z = 0;
+  resetCar();
+  updateWorld(car.x, car.z, 99);
+}
+
+/* ===== الحلقة الرئيسية ===== */
+var speedEl = document.getElementById('speedVal'), placeEl = document.getElementById('place');
+var last = performance.now(), frames = 0, frameTime = 0, autoQuality = true, travelled = 0, hudTimer = 0;
+
+function frame(now) {
+  requestAnimationFrame(frame);
+  var raw = (now - last) / 1000;
+  var dt = Math.max(0.001, Math.min(0.05, raw));
+  last = now;
+  particleTime.value += dt;
+  waterTime.value = skyUniforms.time.value = particleTime.value;
+  updateStorm(dt);
+  updateCar(dt);
+  travelled += Math.hypot(car.vx, car.vz) * dt;
+  updateWorld(car.x, car.z, 1);
+  updateCamera(dt);
+  sandUniforms.center.value.set(car.x, car.y, car.z);
+  sun.position.set(car.x + sunDir.x * 100, car.y + sunDir.y * 100, car.z + sunDir.z * 100);
+  sun.target.position.set(car.x, car.y, car.z);
+
+  if (msgTime > 0) { msgTime -= dt; if (msgTime <= 0) msgEl.style.display = 'none'; }
+  hudTimer -= dt;
+  if (hudTimer <= 0) {
+    hudTimer = 0.12;
+    speedEl.textContent = Math.round(Math.hypot(car.vx, car.vz) * 3.6);
+    placeEl.textContent = (car.wet ? 'ماء' : (car.offroad ? 'تضاريس' : 'طريق')) + ' · ' + (travelled / 1000).toFixed(1) + ' كم';
+  }
+  if (audio) {
+    var sp = Math.hypot(car.vx, car.vz), t = audio.currentTime;
+    // ناقل حركة مبسط: يرتفع دوران المحرك ثم يهبط لحظة تبديل السرعة.
+    currentGear = sp < 2 ? 1 : Math.min(6, 1 + Math.floor(sp / 8.5));
+    if (currentGear !== lastGear) { gearShiftTimer = 0.22; lastGear = currentGear; }
+    gearShiftTimer = Math.max(0, gearShiftTimer - dt);
+    var rpm = 850 + Math.min(5200, (sp / (currentGear * 1.75)) * 520 + (keys.up ? 650 : 0));
+    if (gearShiftTimer > 0) rpm *= 0.72;
+    engine.frequency.setTargetAtTime(34 + rpm / 95, t, 0.055);
+    engineFilter.frequency.setTargetAtTime(260 + rpm * 0.17, t, 0.08);
+    engineGain.gain.setTargetAtTime(soundOn ? 0.025 + Math.min(0.075, rpm / 80000) + (keys.up ? 0.025 : 0) : 0, t, 0.08);
+    windGain.gain.setTargetAtTime(soundOn ? Math.min(0.38, sp / 180) + storm * 0.45 : 0, t, 0.2);
+  }
+
+  renderMirror();
+  viewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+  invViewProj.copy(viewProj).invert();
+  // قوة الضباب الحركي مستقلة عن معدل الإطارات
+  postUniforms.strength.value = Math.min(1, 0.008 / Math.max(dt, 0.008) + 0.2) * 0.9;
+  postUniforms.storm.value = storm;
+  renderer.setRenderTarget(colorRT);
+  renderer.render(scene, camera);
+  renderer.setRenderTarget(null);
+  renderer.render(postScene, postCam);
+  prevViewProj.copy(viewProj);
+
+  // خفض الجودة تلقائياً إن كان الأداء ضعيفاً
+  if (autoQuality && !document.hidden && raw < 1) {
+    frames++;
+    if (frames > 30) frameTime += raw;
+    if (frames >= 150) {
+      if (frameTime / 120 > 0.034 && quality > 0) { setQuality(quality - 1); flash('خُفضت الجودة لتحسين السلاسة', 2.5); frames = 0; frameTime = 0; }
+      else autoQuality = false;
+    }
+  }
+}
+
+newWorld(1234);
+setQuality(quality);
+updateCamera(0.016);
+prevViewProj.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse);
+requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

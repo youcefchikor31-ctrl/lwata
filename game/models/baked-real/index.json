@@ -1,0 +1,45 @@
+{
+ "version": 3,
+ "cars": {
+  "picanto-gtline": {
+   "file": "cars/real/picanto-gtline.glb",
+   "source": "84c2fc87fb608670"
+  },
+  "peugeot-208-gtline": {
+   "file": "cars/real/peugeot-208-gtline.glb",
+   "source": "43b07b24e44e0471"
+  },
+  "polo-mk6": {
+   "file": "cars/real/polo-mk6.glb",
+   "source": "1111b786150e4201"
+  },
+  "cupra": {
+   "file": "cars/real/cupra.glb",
+   "source": "ab531b119ab139bb"
+  },
+  "leon-fr": {
+   "file": "cars/real/leon-fr.glb",
+   "source": "605a4adc244e7163"
+  },
+  "audi-rs3": {
+   "file": "cars/real/audi-rs3.glb",
+   "source": "f1186633723ba09d"
+  },
+  "renault-master": {
+   "file": "cars/real/renault-master.glb",
+   "source": "5dc6c4ec2e552b46"
+  },
+  "mg5": {
+   "file": "cars/real/mg5.glb",
+   "source": "b0d232d53e149005"
+  },
+  "geely-coolray": {
+   "file": "cars/real/geely-coolray.glb",
+   "source": "c94e279dfe92e905"
+  },
+  "doblo-2025": {
+   "file": "cars/real/doblo-2025.glb",
+   "source": "6d6d62e76c1494a4"
+  }
+ }
+}

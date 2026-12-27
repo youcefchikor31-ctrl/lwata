@@ -1,0 +1,105 @@
+{
+ "version": 3,
+ "cars": {
+  "golf75r": {
+   "file": "cars/golf75r.glb",
+   "source": "217452166553f6ef"
+  },
+  "golf85r": {
+   "file": "cars/golf85r.glb",
+   "source": "c091bc179fd84eb7"
+  },
+  "golf7": {
+   "file": "cars/golf7.glb",
+   "source": "c0f9c39e78b5616f"
+  },
+  "clio4-gtline": {
+   "file": "cars/clio4-gtline.glb",
+   "source": "dd59cad4a40d85b6"
+  },
+  "ibiza-fr": {
+   "file": "cars/ibiza-fr.glb",
+   "source": "8d592007c3a2ab0e"
+  },
+  "peugeot-208-gtline": {
+   "file": "cars/peugeot-208-gtline.glb",
+   "source": "b3ba76d16e36530b"
+  },
+  "polo-mk6": {
+   "file": "cars/polo-mk6.glb",
+   "source": "b78ef3a9c4928327"
+  },
+  "leon-fr": {
+   "file": "cars/leon-fr.glb",
+   "source": "adf73eedfec44615"
+  },
+  "cupra": {
+   "file": "cars/cupra.glb",
+   "source": "4fc2b91c74408cc2"
+  },
+  "audi-rs3": {
+   "file": "cars/audi-rs3.glb",
+   "source": "489a88ffe3b23939"
+  },
+  "audi-a3-8v": {
+   "file": "cars/audi-a3-8v.glb",
+   "source": "64e13071e0468d27"
+  },
+  "renault-symbol": {
+   "file": "cars/renault-symbol.glb",
+   "source": "650738b58629e1da"
+  },
+  "picanto-gtline": {
+   "file": "cars/picanto-gtline.glb",
+   "source": "a54547a48afb64fe"
+  },
+  "doblo-2025": {
+   "file": "cars/doblo-2025.glb",
+   "source": "3e7f7016bbc151dc"
+  },
+  "renault-master": {
+   "file": "cars/renault-master.glb",
+   "source": "7559a08eadeb3d4b"
+  },
+  "geely-coolray": {
+   "file": "cars/geely-coolray.glb",
+   "source": "5fd5b19dfa860b92"
+  },
+  "mg5": {
+   "file": "cars/mg5.glb",
+   "source": "12f0df8003663aee"
+  },
+  "hatch-ace": {
+   "file": "traffic/hatch-ace.glb",
+   "source": "1e9c7bd1d7dcbaec"
+  },
+  "hatch-milano": {
+   "file": "traffic/hatch-milano.glb",
+   "source": "b6f22119c61305e2"
+  },
+  "taxi-sedan": {
+   "file": "traffic/taxi-sedan.glb",
+   "source": "08acca0e8f3b0963"
+  },
+  "van-compact": {
+   "file": "traffic/van-compact.glb",
+   "source": "8adaf4250c27f2f3"
+  },
+  "pickup-hilux": {
+   "file": "traffic/pickup-hilux.glb",
+   "source": "145ee4cc753b3e4a"
+  },
+  "box-truck-lct": {
+   "file": "traffic/box-truck-lct.glb",
+   "source": "111faee9669366bb"
+  },
+  "city-bus": {
+   "file": "traffic/city-bus.glb",
+   "source": "6272122543f358b1"
+  },
+  "moto-rider": {
+   "file": "traffic/moto-rider.glb",
+   "source": "c04f48e95c04c995"
+  }
+ }
+}

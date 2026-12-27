@@ -1,0 +1,422 @@
+{
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "ground": "Y=0",
+ "note": "X is left(+)/right(-) seen from the driver. Wheels: spin on local X, steer on local Y. Recolour material 'paint'. Drive materials 'headlight_emissive*' and 'brakelight_emissive*'. Files use Draco. Our own cars (tools/cars_own) are not listed here.",
+ "cars": [
+  {
+   "id": "clio4-gtline",
+   "file": "clio4-gtline.glb",
+   "car": "Renault Clio 4 GT-Line (facelift)",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/80771e1660ec421a815d58a3f2ce062f",
+   "sourceTitle": "Clio IV+ Initiale+GT+1",
+   "author": "ediest",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "notes": "Facelift Clio 4 body with GT front badge.",
+   "forward": "+Z",
+   "dimensions": {
+    "length": 4.067,
+    "widthWithMirrors": 1.936,
+    "officialWidthNoMirrors": 1.732,
+    "heightBodyTop": 1.465,
+    "wheelbase": 2.564,
+    "wheelRadius": 0.3295,
+    "deviationFromSpecPercent": {
+     "length": 0.1,
+     "height": 1.2,
+     "wheelbase": -1.0
+    }
+   },
+   "triangles": 24776,
+   "fileSizeMB": 0.12,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": "headlights",
+    "brakeLights": "brake_lights",
+    "plateFront": "plate_front",
+    "plateRear": "plate_rear",
+    "other": [
+     "lens",
+     "trim"
+    ]
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.7269,
+     0.3295,
+     1.161
+    ],
+    "wheel_FR": [
+     -0.7269,
+     0.3295,
+     1.161
+    ],
+    "wheel_RL": [
+     0.7269,
+     0.3295,
+     -1.4032
+    ],
+    "wheel_RR": [
+     -0.7269,
+     0.3295,
+     -1.4032
+    ]
+   },
+   "materials": [
+    "paint",
+    "brakelight_emissive",
+    "glass_tint",
+    "headlight_emissive",
+    "lens_clear",
+    "plate_mount",
+    "black_plastic",
+    "black_gloss",
+    "chrome",
+    "tire_rubber",
+    "rim_alloy"
+   ]
+  },
+  {
+   "id": "golf7",
+   "file": "golf7.glb",
+   "car": "Volkswagen Golf 7.5",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/0fcad8513cc248008fbd6c19d12ebb1f",
+   "sourceTitle": "Volkswagen+Golf+(2017)",
+   "author": "ArnaudGaidon",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "notes": "Correct Mk7.5 facelift 5-door, standard bumpers: not the R-Line/GTD trim.",
+   "forward": "+Z",
+   "dimensions": {
+    "length": 4.265,
+    "widthWithMirrors": 2.07,
+    "officialWidthNoMirrors": 1.79,
+    "heightBodyTop": 1.462,
+    "wheelbase": 2.647,
+    "wheelRadius": 0.3285,
+    "deviationFromSpecPercent": {
+     "length": 0.2,
+     "height": 0.7,
+     "wheelbase": 0.4
+    }
+   },
+   "triangles": 44538,
+   "fileSizeMB": 0.41,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": "headlights",
+    "brakeLights": "brake_lights",
+    "plateFront": "plate_front",
+    "plateRear": "plate_rear",
+    "other": [
+     "lens",
+     "trim"
+    ]
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.7534,
+     0.3285,
+     1.2717
+    ],
+    "wheel_FR": [
+     -0.7534,
+     0.3285,
+     1.2717
+    ],
+    "wheel_RL": [
+     0.7534,
+     0.3285,
+     -1.3749
+    ],
+    "wheel_RR": [
+     -0.7534,
+     0.3285,
+     -1.3749
+    ]
+   },
+   "materials": [
+    "paint",
+    "brakelight_emissive",
+    "glass_tint",
+    "headlight_emissive",
+    "lens_clear",
+    "plate_mount",
+    "black_plastic",
+    "black_gloss",
+    "chrome",
+    "tire_rubber",
+    "brake_disc",
+    "rim_alloy"
+   ]
+  },
+  {
+   "id": "ibiza-fr",
+   "file": "ibiza-fr.glb",
+   "car": "SEAT Ibiza FR (KJ)",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/cef264b43c2f47e081bee86b6a3893eb",
+   "sourceTitle": "seat ibiza 2018",
+   "author": "Za.Kou",
+   "license": "Sketchfab Free Standard",
+   "licenseUrl": "https://sketchfab.com/licenses",
+   "commercialUse": "yes",
+   "notes": "Allowed inside a game; the standalone model file may not be redistributed.",
+   "forward": "+Z",
+   "dimensions": {
+    "length": 4.059,
+    "widthWithMirrors": 1.941,
+    "officialWidthNoMirrors": 1.78,
+    "heightBodyTop": 1.418,
+    "wheelbase": 2.536,
+    "wheelRadius": 0.3152,
+    "deviationFromSpecPercent": {
+     "length": 0.0,
+     "height": -1.8,
+     "wheelbase": -1.1
+    }
+   },
+   "triangles": 42817,
+   "fileSizeMB": 0.32,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": "headlights",
+    "brakeLights": "brake_lights",
+    "plateFront": "plate_front",
+    "plateRear": "plate_rear",
+    "other": [
+     "lens",
+     "trim"
+    ]
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.6994,
+     0.3152,
+     1.2124
+    ],
+    "wheel_FR": [
+     -0.6994,
+     0.3152,
+     1.2124
+    ],
+    "wheel_RL": [
+     0.6899,
+     0.3152,
+     -1.3232
+    ],
+    "wheel_RR": [
+     -0.6899,
+     0.3152,
+     -1.3232
+    ]
+   },
+   "materials": [
+    "paint",
+    "brakelight_emissive",
+    "glass_tint",
+    "headlight_emissive",
+    "lens_clear",
+    "plate_mount",
+    "black_plastic",
+    "black_gloss",
+    "chrome",
+    "tire_rubber",
+    "rim_alloy"
+   ]
+  },
+  {
+   "id": "audi-a3-8v",
+   "file": "audi-a3-8v.glb",
+   "car": "Audi A3 Sportback 8V",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/dfd275a27701401b917ef633cf4c4b62",
+   "sourceTitle": "Audi A3 2013 Sportback",
+   "author": "Soteynik",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "notes": "Correct 8V Sportback, but PRE-facelift (2013) lights and grille.",
+   "forward": "+Z",
+   "dimensions": {
+    "length": 4.313,
+    "widthWithMirrors": 1.999,
+    "officialWidthNoMirrors": 1.785,
+    "heightBodyTop": 1.434,
+    "wheelbase": 2.63,
+    "wheelRadius": 0.3309,
+    "deviationFromSpecPercent": {
+     "length": 0.0,
+     "height": 0.6,
+     "wheelbase": -0.3
+    }
+   },
+   "triangles": 42920,
+   "fileSizeMB": 0.42,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": "headlights",
+    "brakeLights": "brake_lights",
+    "plateFront": "plate_front",
+    "plateRear": "plate_rear",
+    "other": [
+     "lens",
+     "trim"
+    ]
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.7658,
+     0.3309,
+     1.2942
+    ],
+    "wheel_FR": [
+     -0.7658,
+     0.3309,
+     1.2942
+    ],
+    "wheel_RL": [
+     0.7658,
+     0.3309,
+     -1.336
+    ],
+    "wheel_RR": [
+     -0.7658,
+     0.3309,
+     -1.336
+    ]
+   },
+   "materials": [
+    "paint",
+    "brakelight_emissive",
+    "glass_tint",
+    "headlight_emissive",
+    "lens_clear",
+    "plate_mount",
+    "black_plastic",
+    "chrome",
+    "brake_disc",
+    "tire_rubber",
+    "rim_alloy"
+   ]
+  },
+  {
+   "id": "renault-symbol",
+   "file": "renault-symbol.glb",
+   "car": "Renault Symbol (3rd gen)",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/aedc2d2f43fb40639d17b77f3f5c8d47",
+   "sourceTitle": "Dacia Logan Low Poly",
+   "author": "solid3ddd",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "notes": "The Symbol 3 is a rebadged Logan 2. Modified: Dacia badges removed, Renault-style grille and badge added in Blender.",
+   "forward": "+Z",
+   "dimensions": {
+    "length": 4.356,
+    "widthWithMirrors": 1.943,
+    "officialWidthNoMirrors": 1.733,
+    "heightBodyTop": 1.525,
+    "wheelbase": 2.667,
+    "wheelRadius": 0.3292,
+    "deviationFromSpecPercent": {
+     "length": 0.1,
+     "height": 0.5,
+     "wheelbase": 1.2
+    }
+   },
+   "triangles": 28914,
+   "fileSizeMB": 0.28,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": "headlights",
+    "brakeLights": "brake_lights",
+    "plateFront": "plate_front",
+    "plateRear": "plate_rear",
+    "other": [
+     "badges",
+     "grille_bars",
+     "lens",
+     "trim"
+    ]
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.7394,
+     0.3292,
+     1.3649
+    ],
+    "wheel_FR": [
+     -0.7394,
+     0.3292,
+     1.3649
+    ],
+    "wheel_RL": [
+     0.7394,
+     0.3292,
+     -1.3017
+    ],
+    "wheel_RR": [
+     -0.7394,
+     0.3292,
+     -1.3017
+    ]
+   },
+   "materials": [
+    "chrome",
+    "paint",
+    "brakelight_emissive",
+    "brakelight_emissive_tex",
+    "glass_tint",
+    "headlight_emissive_tex",
+    "lens_clear",
+    "plate_mount",
+    "black_gloss",
+    "trim_tex",
+    "rim_alloy"
+   ]
+  }
+ ]
+}

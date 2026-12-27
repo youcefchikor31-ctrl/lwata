@@ -1,0 +1,9 @@
+{
+  "name": "tekhyat-n11",
+  "productName": "TEKHYAT N11",
+  "version": "1.3.0",
+  "description": "TEKHYAT N11",
+  "author": "TEKHYAT N11",
+  "main": "main.cjs",
+  "private": true
+}

@@ -1,0 +1,780 @@
+{
+ "units": "meters",
+ "up": "+Y",
+ "forward": "+Z",
+ "ground": "Y=0",
+ "note": "X is left(+)/right(-) seen from the driver. Wheels spin on local X. Null node = not separate in this model (baked into body texture). Textured 'paint' multiplies the baked colour. Files use Draco.",
+ "cars": [
+  {
+   "id": "box-truck",
+   "file": "box-truck.glb",
+   "car": "Box truck (cab-over, refrigerated box)",
+   "category": "truck",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/b0e8788b6b774fe3a18eda1895a2b8fe",
+   "sourceTitle": "Box-truck",
+   "author": "CristianRus",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "quality": 7,
+   "forward": "+Z",
+   "dimensions": {
+    "length": 7.0,
+    "widthWithMirrors": 2.838,
+    "height": 3.153,
+    "wheelbase": 3.888,
+    "wheelRadius": 0.4577
+   },
+   "triangles": 24496,
+   "fileSizeMB": 0.31,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": null,
+    "brakeLights": null,
+    "plateFront": null,
+    "plateRear": null
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.9687,
+     0.4577,
+     2.2279
+    ],
+    "wheel_FR": [
+     -0.9687,
+     0.4577,
+     2.2279
+    ],
+    "wheel_RL": [
+     0.7952,
+     0.4577,
+     -1.6603
+    ],
+    "wheel_RR": [
+     -0.7952,
+     0.4577,
+     -1.6603
+    ]
+   },
+   "paintMaterial": "paint",
+   "paintIsTextured": true,
+   "materials": [
+    "glass_tint",
+    "paint"
+   ]
+  },
+  {
+   "id": "box-truck-lct",
+   "file": "box-truck-lct.glb",
+   "car": "Box truck (LCT 3000 '95)",
+   "category": "truck",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/663a0953c038434a918cb85725c88ffa",
+   "sourceTitle": "LCT 3000 '95 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "quality": 9,
+   "forward": "+Z",
+   "dimensions": {
+    "length": 6.2,
+    "widthWithMirrors": 2.691,
+    "height": 2.938,
+    "wheelbase": 3.443,
+    "wheelRadius": 0.3749
+   },
+   "triangles": 18939,
+   "fileSizeMB": 1.71,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": "headlights",
+    "brakeLights": "brake_lights",
+    "plateFront": "plate_front",
+    "plateRear": "plate_rear"
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.9808,
+     0.382,
+     1.8427
+    ],
+    "wheel_FR": [
+     -0.9625,
+     0.3679,
+     1.8427
+    ],
+    "wheel_RL": [
+     0.9161,
+     0.3816,
+     -1.6007
+    ],
+    "wheel_RR": [
+     -0.8978,
+     0.3682,
+     -1.6007
+    ]
+   },
+   "paintMaterial": "paint",
+   "paintIsTextured": true,
+   "materials": [
+    "Carbadges_misc_U.003",
+    "Numberplates_Misk_U.003",
+    "RB1c_Tire_1k.003",
+    "UCB_BOTTOM.002",
+    "UCB_Interiors_2.003",
+    "UCB_Lights_and_Glass.003",
+    "UCB_Lights_and_Glass_Transperent.003",
+    "brakelight_emissive",
+    "glass_tint",
+    "headlight_emissive",
+    "paint"
+   ]
+  },
+  {
+   "id": "city-bus",
+   "file": "city-bus.glb",
+   "car": "City bus (RoAZ-5236 type)",
+   "category": "bus",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/36646fcf41da498ca24a02f4b6fb1d95",
+   "sourceTitle": "City Bus - rigged | RoAZ-5236",
+   "author": "grox777",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "quality": 8,
+   "forward": "+Z",
+   "dimensions": {
+    "length": 10.4,
+    "widthWithMirrors": 2.598,
+    "height": 2.564,
+    "wheelbase": 5.621,
+    "wheelRadius": 0.4862
+   },
+   "triangles": 5559,
+   "fileSizeMB": 0.39,
+   "nodes": {
+    "body": "body",
+    "glass": null,
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": null,
+    "brakeLights": null,
+    "plateFront": null,
+    "plateRear": null
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.9502,
+     0.4862,
+     3.2939
+    ],
+    "wheel_FR": [
+     -0.9502,
+     0.4862,
+     3.2939
+    ],
+    "wheel_RL": [
+     0.8058,
+     0.4862,
+     -2.327
+    ],
+    "wheel_RR": [
+     -0.8058,
+     0.4862,
+     -2.327
+    ]
+   },
+   "paintMaterial": "paint",
+   "paintIsTextured": true,
+   "materials": [
+    "BusWheel",
+    "Mirrors",
+    "Roaz5236_IntDoors",
+    "Roaz5236_Interior",
+    "paint"
+   ]
+  },
+  {
+   "id": "taxi-sedan",
+   "file": "taxi-sedan.glb",
+   "car": "Yellow taxi sedan (generic 90s)",
+   "category": "car",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/72d91f4bce814818b3cd1f2de60f8ef2",
+   "sourceTitle": "Illinois '90 Taxi #1 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "quality": 8,
+   "forward": "+Z",
+   "dimensions": {
+    "length": 5.0,
+    "widthWithMirrors": 2.008,
+    "height": 1.466,
+    "wheelbase": 2.739,
+    "wheelRadius": 0.3061
+   },
+   "triangles": 19826,
+   "fileSizeMB": 1.74,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": "headlights",
+    "brakeLights": "brake_lights",
+    "plateFront": "plate_front",
+    "plateRear": "plate_rear"
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.7413,
+     0.3061,
+     1.434
+    ],
+    "wheel_FR": [
+     -0.7413,
+     0.3061,
+     1.434
+    ],
+    "wheel_RL": [
+     0.7413,
+     0.3061,
+     -1.3048
+    ],
+    "wheel_RR": [
+     -0.7413,
+     0.3061,
+     -1.3048
+    ]
+   },
+   "paintMaterial": "paint",
+   "paintIsTextured": true,
+   "materials": [
+    "Carbadges_misc_U",
+    "Numberplates_Misk_U",
+    "RB1c_Tire_1k",
+    "UCB_BOTTOM",
+    "UCB_Interiors_2",
+    "UCB_Lights_and_Glass",
+    "UCB_Lights_and_Glass_Transperent",
+    "brakelight_emissive",
+    "glass_tint",
+    "headlight_emissive",
+    "paint"
+   ]
+  },
+  {
+   "id": "pickup-hilux",
+   "file": "pickup-hilux.glb",
+   "car": "Pickup, Toyota Hilux 2014 double cab",
+   "category": "car",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/87dc5e8d45724fe6b4b68b1f432976fc",
+   "sourceTitle": "Toyota Hilux Low Poly",
+   "author": "sebodeweb",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "quality": 6,
+   "forward": "+Z",
+   "dimensions": {
+    "length": 5.33,
+    "widthWithMirrors": 1.862,
+    "height": 1.668,
+    "wheelbase": 3.211,
+    "wheelRadius": 0.3758
+   },
+   "triangles": 6628,
+   "fileSizeMB": 0.28,
+   "nodes": {
+    "body": "body",
+    "glass": null,
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": null,
+    "brakeLights": null,
+    "plateFront": null,
+    "plateRear": null
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.6497,
+     0.3758,
+     1.8078
+    ],
+    "wheel_FR": [
+     -0.6318,
+     0.3758,
+     1.8078
+    ],
+    "wheel_RL": [
+     0.6497,
+     0.3758,
+     -1.4031
+    ],
+    "wheel_RR": [
+     -0.6318,
+     0.3758,
+     -1.4031
+    ]
+   },
+   "paintMaterial": null,
+   "paintIsTextured": false,
+   "materials": [
+    "01_-_Default",
+    "07_-_Default02",
+    "09_-_Default",
+    "Material_126",
+    "Material_128",
+    "Material_129"
+   ]
+  },
+  {
+   "id": "van-compact",
+   "file": "van-compact.glb",
+   "car": "Compact panel van (Kangoo type)",
+   "category": "car",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/794dd0d59d7d4eae9a15a87802546619",
+   "sourceTitle": "Simple european Compact van",
+   "author": "MaG80",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "quality": 6,
+   "forward": "+Z",
+   "dimensions": {
+    "length": 4.2,
+    "widthWithMirrors": 2.15,
+    "height": 1.863,
+    "wheelbase": 2.685,
+    "wheelRadius": 0.3331
+   },
+   "triangles": 11322,
+   "fileSizeMB": 0.35,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": "headlights",
+    "brakeLights": "brake_lights",
+    "plateFront": null,
+    "plateRear": null
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.7305,
+     0.3331,
+     1.2821
+    ],
+    "wheel_FR": [
+     -0.7305,
+     0.3331,
+     1.2749
+    ],
+    "wheel_RL": [
+     0.7315,
+     0.3331,
+     -1.4067
+    ],
+    "wheel_RR": [
+     -0.7315,
+     0.3331,
+     -1.4067
+    ]
+   },
+   "paintMaterial": "paint",
+   "paintIsTextured": false,
+   "materials": [
+    "Grill",
+    "LightGlass",
+    "LightO",
+    "Plastic",
+    "Plastic.001",
+    "Rubber",
+    "brakelight_emissive",
+    "glass_tint",
+    "headlight_emissive",
+    "material.003",
+    "paint"
+   ]
+  },
+  {
+   "id": "minibus-shvan",
+   "file": "minibus-shvan.glb",
+   "car": "Passenger van / minibus (generic 90s)",
+   "category": "car",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/c5134fcf8d2944b4b8800ec46fa02e17",
+   "sourceTitle": "Shvan 92 Traveller - Low poly model",
+   "author": "DanielZhabotinsky",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "quality": 8,
+   "forward": "+Z",
+   "dimensions": {
+    "length": 5.2,
+    "widthWithMirrors": 2.356,
+    "height": 2.113,
+    "wheelbase": 3.145,
+    "wheelRadius": 0.3511
+   },
+   "triangles": 27503,
+   "fileSizeMB": 1.79,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": "headlights",
+    "brakeLights": "brake_lights",
+    "plateFront": "plate_front",
+    "plateRear": "plate_rear"
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.8543,
+     0.3511,
+     1.8096
+    ],
+    "wheel_FR": [
+     -0.8567,
+     0.3511,
+     1.8096
+    ],
+    "wheel_RL": [
+     0.8543,
+     0.3511,
+     -1.3353
+    ],
+    "wheel_RR": [
+     -0.8567,
+     0.3511,
+     -1.3353
+    ]
+   },
+   "paintMaterial": "paint",
+   "paintIsTextured": true,
+   "materials": [
+    "Carbadges_misc_U.004",
+    "Numberplates_Misk_U.004",
+    "RB1c_Tire_1k.004",
+    "UCB_BOTTOM.003",
+    "UCB_Interiors_1",
+    "UCB_Lights_and_Glass.004",
+    "UCB_Lights_and_Glass_Transperent.004",
+    "brakelight_emissive",
+    "glass_tint",
+    "headlight_emissive",
+    "paint"
+   ]
+  },
+  {
+   "id": "hatch-milano",
+   "file": "hatch-milano.glb",
+   "car": "European compact hatchback, 3-door (90s)",
+   "category": "car",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/122a22d210234596ad23623588d0d166",
+   "sourceTitle": "Milano '95 - Low poly model",
+   "author": "DanielZhabotinsky",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "quality": 8,
+   "forward": "+Z",
+   "dimensions": {
+    "length": 3.8,
+    "widthWithMirrors": 1.903,
+    "height": 1.417,
+    "wheelbase": 2.39,
+    "wheelRadius": 0.2777
+   },
+   "triangles": 18047,
+   "fileSizeMB": 1.69,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": "headlights",
+    "brakeLights": "brake_lights",
+    "plateFront": "plate_front",
+    "plateRear": "plate_rear"
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.699,
+     0.282,
+     1.1296
+    ],
+    "wheel_FR": [
+     -0.6912,
+     0.2735,
+     1.1296
+    ],
+    "wheel_RL": [
+     0.699,
+     0.282,
+     -1.2602
+    ],
+    "wheel_RR": [
+     -0.6912,
+     0.2735,
+     -1.2602
+    ]
+   },
+   "paintMaterial": "paint",
+   "paintIsTextured": true,
+   "materials": [
+    "Carbadges_misc_U.001",
+    "Numberplates_Misk_U.001",
+    "RB1c_Tire_1k.001",
+    "UCB_BOTTOM.001",
+    "UCB_Interiors_2.001",
+    "UCB_Lights_and_Glass.001",
+    "UCB_Lights_and_Glass_Transperent.001",
+    "brakelight_emissive",
+    "glass_tint",
+    "headlight_emissive",
+    "paint"
+   ]
+  },
+  {
+   "id": "hatch-ace",
+   "file": "hatch-ace.glb",
+   "car": "European city hatchback, 5-door (2010s)",
+   "category": "car",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/055ff8a21b8d4d279debca089e2fafcd",
+   "sourceTitle": "Ace '11 - Low Poly model",
+   "author": "DanielZhabotinsky",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "quality": 9,
+   "forward": "+Z",
+   "dimensions": {
+    "length": 4.0,
+    "widthWithMirrors": 1.9,
+    "height": 1.504,
+    "wheelbase": 2.503,
+    "wheelRadius": 0.3104
+   },
+   "triangles": 18432,
+   "fileSizeMB": 1.38,
+   "nodes": {
+    "body": "body",
+    "glass": "glass",
+    "wheels": [
+     "wheel_FL",
+     "wheel_FR",
+     "wheel_RL",
+     "wheel_RR"
+    ],
+    "headlights": "headlights",
+    "brakeLights": "brake_lights",
+    "plateFront": "plate_front",
+    "plateRear": "plate_rear"
+   },
+   "wheelPivots": {
+    "wheel_FL": [
+     0.7338,
+     0.3108,
+     1.1471
+    ],
+    "wheel_FR": [
+     -0.7333,
+     0.3099,
+     1.1471
+    ],
+    "wheel_RL": [
+     0.7338,
+     0.3108,
+     -1.3557
+    ],
+    "wheel_RR": [
+     -0.7333,
+     0.3099,
+     -1.3557
+    ]
+   },
+   "paintMaterial": "paint",
+   "paintIsTextured": true,
+   "materials": [
+    "Carbadges_misc_U.002",
+    "Numberplates_Misk_U.002",
+    "RB1c_Tire_1k.002",
+    "UCB_BOTTOM_LT",
+    "UCB_Interiors_2.002",
+    "UCB_Lights_and_Glass.002",
+    "UCB_Lights_and_Glass_Transperent.002",
+    "brakelight_emissive",
+    "glass_tint",
+    "headlight_emissive",
+    "paint"
+   ]
+  },
+  {
+   "id": "moto-125",
+   "file": "moto-125.glb",
+   "car": "125cc motorcycle (Yamaha YBR type)",
+   "category": "moto",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/c8c2a4c00c464c99969b1fc7503b14d2",
+   "sourceTitle": "125cc Naked Motorcycle",
+   "author": "drydoctoregg",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "quality": 8,
+   "forward": "+Z",
+   "dimensions": {
+    "length": 1.96,
+    "widthWithMirrors": 0.705,
+    "height": 1.183,
+    "wheelbase": 1.263,
+    "wheelRadius": 0.2897
+   },
+   "triangles": 23495,
+   "fileSizeMB": 0.71,
+   "nodes": {
+    "body": "body",
+    "glass": null,
+    "wheels": [
+     "wheel_F",
+     "wheel_R"
+    ],
+    "headlights": null,
+    "brakeLights": null,
+    "plateFront": null,
+    "plateRear": null
+   },
+   "wheelPivots": {
+    "wheel_F": [
+     0.0018,
+     0.2942,
+     0.7285
+    ],
+    "wheel_R": [
+     -0.0,
+     0.2852,
+     -0.5343
+    ]
+   },
+   "paintMaterial": null,
+   "paintIsTextured": false,
+   "materials": [
+    "material.002"
+   ]
+  },
+  {
+   "id": "scooter",
+   "file": "scooter.glb",
+   "car": "Retro scooter (low poly)",
+   "category": "moto",
+   "source": "sketchfab",
+   "sourceUrl": "https://sketchfab.com/3d-models/a7854d4c90f743baa75e3f4a7a333357",
+   "sourceTitle": "Low-Poly scooter",
+   "author": "supakorn.pim",
+   "license": "CC-BY-4.0",
+   "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+   "commercialUse": "yes",
+   "quality": 6,
+   "forward": "+Z",
+   "dimensions": {
+    "length": 1.8,
+    "widthWithMirrors": 0.655,
+    "height": 1.095,
+    "wheelbase": 1.239,
+    "wheelRadius": 0.2367
+   },
+   "triangles": 8980,
+   "fileSizeMB": 0.12,
+   "nodes": {
+    "body": "body",
+    "glass": null,
+    "wheels": [
+     "wheel_F",
+     "wheel_R"
+    ],
+    "headlights": null,
+    "brakeLights": null,
+    "plateFront": null,
+    "plateRear": null
+   },
+   "wheelPivots": {
+    "wheel_F": [
+     0.0025,
+     0.2367,
+     0.6633
+    ],
+    "wheel_R": [
+     0.0025,
+     0.2367,
+     -0.5756
+    ]
+   },
+   "paintMaterial": "paint",
+   "paintIsTextured": false,
+   "materials": [
+    "Cancap",
+    "Material.013",
+    "Material.014",
+    "Material.015",
+    "Material.016",
+    "Material.018",
+    "Material.019",
+    "cOLA",
+    "paint",
+    "tire",
+    "tire.001"
+   ]
+  }
+ ]
+}

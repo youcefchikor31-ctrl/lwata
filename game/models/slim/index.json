@@ -1,0 +1,78 @@
+{
+ "golf85r": {
+  "file": "./models/cars/golf85r.glb",
+  "source": "c091bc179fd84eb7"
+ },
+ "golf7": {
+  "file": "./models/cars/hd/golf7.glb",
+  "source": "53c87fce244948ac"
+ },
+ "clio4-gtline": {
+  "file": "./models/cars/hd/clio4-gtline.glb",
+  "source": "2899b52a9472f34f"
+ },
+ "ibiza-fr": {
+  "file": "./models/cars/hd/ibiza-fr.glb",
+  "source": "9a8b70b31bb56204"
+ },
+ "peugeot-208-gtline": {
+  "file": "./models/cars/real/peugeot-208-gtline.glb",
+  "source": "43b07b24e44e0471"
+ },
+ "polo-mk6": {
+  "file": "./models/cars/real/polo-mk6.glb",
+  "source": "1111b786150e4201"
+ },
+ "leon-fr": {
+  "file": "./models/cars/real/leon-fr.glb",
+  "source": "605a4adc244e7163"
+ },
+ "cupra": {
+  "file": "./models/cars/real/cupra.glb",
+  "source": "ab531b119ab139bb"
+ },
+ "audi-rs3": {
+  "file": "./models/cars/real/audi-rs3.glb",
+  "source": "f1186633723ba09d"
+ },
+ "audi-a3-8v": {
+  "file": "./models/cars/hd/audi-a3-8v.glb",
+  "source": "457455a6aef571cc"
+ },
+ "renault-symbol": {
+  "file": "./models/cars/hd/renault-symbol.glb",
+  "source": "8a06df384e2267b8"
+ },
+ "picanto-gtline": {
+  "file": "./models/cars/real/picanto-gtline.glb",
+  "source": "84c2fc87fb608670"
+ },
+ "doblo-2025": {
+  "file": "./models/cars/real/doblo-2025.glb",
+  "source": "6d6d62e76c1494a4"
+ },
+ "renault-master": {
+  "file": "./models/cars/real/renault-master.glb",
+  "source": "5dc6c4ec2e552b46"
+ },
+ "geely-coolray": {
+  "file": "./models/cars/real/geely-coolray.glb",
+  "source": "c94e279dfe92e905"
+ },
+ "mg5": {
+  "file": "./models/cars/real/mg5.glb",
+  "source": "b0d232d53e149005"
+ },
+ "hatch-ace": {
+  "file": "./models/traffic/hatch-ace.glb",
+  "source": "1e9c7bd1d7dcbaec"
+ },
+ "hatch-milano": {
+  "file": "./models/traffic/hatch-milano.glb",
+  "source": "b6f22119c61305e2"
+ },
+ "golf75r": {
+  "file": "./models/cars/golf75r.glb",
+  "source": "217452166553f6ef"
+ }
+}
